@@ -20,6 +20,7 @@ const activeTab = ref(null);
 const negos = ref([]);
 const loading = ref(true);
 const busyId = ref(null);
+const listVersion = ref(0);
 const checkoutProduct = ref(null);
 const checkoutNego = ref(null);
 const showCheckout = ref(false);
@@ -28,6 +29,7 @@ const load = async () => {
   loading.value = true;
   try {
     negos.value = await myNegos(activeTab.value);
+    listVersion.value++;
   } catch (err) {
     useSwal().showError(apiError(err, "Gagal memuat nego"));
   } finally {
@@ -115,7 +117,7 @@ onMounted(load);
     </section>
 
     <section class="relative mx-auto max-w-5xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
-      <template v-if="loading">
+      <template v-if="loading && !listVersion">
         <div v-for="i in 3" :key="i" class="h-32 animate-pulse rounded-2xl border border-white/10 bg-slate-900/60"></div>
       </template>
 
@@ -127,7 +129,13 @@ onMounted(load);
         action-to="/produk"
       />
 
-      <div v-else :key="String(activeTab)" v-stagger class="space-y-4">
+      <div
+        v-else
+        :key="`negos-${listVersion}`"
+        v-stagger="listVersion > 1 ? 'quick' : 'full'"
+        class="space-y-4 transition-opacity duration-200"
+        :class="loading ? 'pointer-events-none opacity-60' : ''"
+      >
       <div
         v-for="nego in negos"
         :key="nego.id"

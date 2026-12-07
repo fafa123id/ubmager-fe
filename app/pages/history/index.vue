@@ -12,6 +12,7 @@ const statusFilter = ref(null);
 const currentPage = ref(1);
 const perPage = 5;
 const busyOrder = ref(null);
+const listVersion = ref(0);
 
 const filters = [
   { value: null, label: "Semua" },
@@ -58,6 +59,7 @@ const fetchOrders = async () => {
   try {
     if (useAuth().user.value === null) return;
     await getOrderHistory(statusFilter.value, currentPage.value, perPage);
+    listVersion.value++;
   } catch (err) {
     useSwal().showError(apiError(err, "Gagal memuat pesanan"));
   }
@@ -155,7 +157,13 @@ onMounted(async () => {
         action-to="/produk"
       />
 
-      <div v-else :key="`${statusFilter}-${currentPage}`" v-stagger class="space-y-5">
+      <div
+        v-else
+        :key="`orders-${listVersion}`"
+        v-stagger="listVersion > 1 ? 'quick' : 'full'"
+        class="space-y-5 transition-opacity duration-200"
+        :class="loading ? 'pointer-events-none opacity-60' : ''"
+      >
         <article
           v-for="trx in transactions"
           :key="trx.id"

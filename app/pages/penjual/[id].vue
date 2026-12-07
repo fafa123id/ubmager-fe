@@ -32,6 +32,8 @@ const reviewMeta = ref({ last_page: 1, total: 0, distribution: {} });
 const loadingReviews = ref(false);
 const reviewsLoaded = ref(false);
 const starFilter = ref(null);
+const productListVersion = ref(0);
+const reviewListVersion = ref(0);
 
 useHead({ title: () => (profile.value ? `${profile.value.name} | UBMager` : "Toko | UBMager") });
 
@@ -101,6 +103,7 @@ const loadProducts = async () => {
     });
     products.value = items;
     productMeta.value = meta;
+    productListVersion.value++;
   } catch (err) {
     if (err?.response?.status !== 404) useSwal().showError(apiError(err, "Gagal memuat produk"));
   } finally {
@@ -118,6 +121,7 @@ const loadReviews = async () => {
     });
     reviews.value = items;
     reviewMeta.value = meta;
+    reviewListVersion.value++;
     reviewsLoaded.value = true;
   } catch (err) {
     useSwal().showError(apiError(err, "Gagal memuat ulasan"));
@@ -332,10 +336,10 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
               <div
                 v-else
-                :key="`${category}-${sort}-${search}-${productPage}`"
-                v-stagger
-                class="grid grid-cols-2 gap-3 transition-opacity duration-300 sm:gap-4 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"
-                :class="loadingProducts ? 'pointer-events-none opacity-50' : ''"
+                :key="`products-${productListVersion}`"
+                v-stagger="productListVersion > 1 ? 'quick' : 'full'"
+                class="grid grid-cols-2 gap-3 transition-opacity duration-200 sm:gap-4 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"
+                :class="loadingProducts ? 'pointer-events-none opacity-60' : ''"
               >
                 <ProductCard v-for="product in products" :key="product.id" :product="product" />
               </div>
@@ -391,10 +395,10 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
               <div
                 v-else
-                :key="`${starFilter}-${reviewPage}`"
-                v-stagger
-                class="space-y-3 transition-opacity duration-300"
-                :class="loadingReviews ? 'pointer-events-none opacity-50' : ''"
+                :key="`reviews-${reviewListVersion}`"
+                v-stagger="reviewListVersion > 1 ? 'quick' : 'full'"
+                class="space-y-3 transition-opacity duration-200"
+                :class="loadingReviews ? 'pointer-events-none opacity-60' : ''"
               >
                 <article
                   v-for="review in reviews"
