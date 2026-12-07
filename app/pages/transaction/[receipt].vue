@@ -110,8 +110,8 @@ onMounted(load);
         <div class="rounded-2xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-xl">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p class="text-xs uppercase tracking-wide text-slate-500">Nomor Transaksi</p>
-              <button @click="copyReceipt" class="mt-1 font-mono text-lg font-semibold text-slate-100 hover:text-sky-300">
+              <p class="text-xs text-slate-500">Nomor transaksi (klik untuk salin)</p>
+              <button @click="copyReceipt" class="mt-1 text-lg font-bold text-slate-100 transition-colors hover:text-sky-300">
                 {{ transaction.receipt }}
               </button>
               <p class="mt-1 text-sm text-slate-400">{{ formatDate(transaction.created_at) }}</p>

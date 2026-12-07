@@ -554,21 +554,13 @@ const handleCheckoutSuccess = (param) => {
 
                   <!-- Right: Label & CTA -->
                   <div class="flex flex-col items-end gap-1 flex-shrink-0">
-                    <span
-                      class="text-xs text-slate-500 font-medium uppercase tracking-wide"
+                    <span class="text-xs text-slate-500">Penjual</span>
+                    <NuxtLink
+                      :to="`/penjual/${product.owner.id}`"
+                      class="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:bg-sky-100 sm:text-sm"
                     >
-                      Penjual
-                    </span>
-                    <button
-                      class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-lg bg-gradient-to-r from-sky-500/20 to-indigo-600/20 text-sky-300 border border-sky-400/30 hover:from-sky-500/30 hover:to-indigo-600/30 hover:border-sky-400/50 transition-all duration-200"
-                      @click="
-                        useSwal().showInfo(
-                          'Fitur kunjungi penjual sedang dikembangkan'
-                        )
-                      "
-                    >
-                      Kunjungi
-                    </button>
+                      Kunjungi toko
+                    </NuxtLink>
                   </div>
                 </div>
               </div>

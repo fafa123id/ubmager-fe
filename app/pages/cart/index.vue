@@ -191,7 +191,14 @@ onMounted(load);
           >
             <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3 text-sm">
               <span class="h-2 w-2 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500"></span>
-              <span class="font-semibold text-slate-200">{{ group.seller?.name || "Penjual" }}</span>
+              <NuxtLink
+                v-if="group.seller?.id"
+                :to="`/penjual/${group.seller.id}`"
+                class="font-semibold text-slate-200 transition-colors hover:text-sky-300"
+              >
+                {{ group.seller.name }}
+              </NuxtLink>
+              <span v-else class="font-semibold text-slate-200">Penjual</span>
             </div>
 
             <div

@@ -128,7 +128,8 @@ const quickAdd = async () => {
     <div class="flex flex-1 flex-col gap-1.5 p-4">
       <p class="text-xs text-slate-400">{{ product.category }}</p>
       <h3 class="line-clamp-2 text-[15px] font-semibold leading-snug text-slate-100">{{ product.name }}</h3>
-      <p v-if="ownerName" class="truncate text-xs text-slate-500">oleh {{ ownerName }}</p>
+      <p v-if="product.sold" class="text-xs text-slate-500">{{ product.sold }} terjual</p>
+      <p v-else-if="ownerName" class="truncate text-xs text-slate-500">oleh {{ ownerName }}</p>
 
       <div class="mt-auto flex items-end justify-between gap-2 pt-3">
         <span class="tabular-price text-lg font-extrabold text-white">{{ formatPrice(product.price) }}</span>

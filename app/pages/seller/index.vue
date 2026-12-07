@@ -218,17 +218,25 @@ onMounted(async () => {
 
     <section class="relative mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span class="rounded-md bg-sky-500/20 px-3 py-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/30">Mitra</span>
-          <h1 class="mt-3 text-4xl font-extrabold sm:text-5xl">Seller Center</h1>
-          <p class="mt-1 text-sm text-slate-400">Kelola produk, pesanan masuk, dan penawaran harga.</p>
+        <div class="reveal">
+          <h1 class="text-4xl font-extrabold sm:text-5xl">Seller Center</h1>
+          <p class="mt-2 text-slate-400">Kelola produk, pesanan masuk, dan penawaran harga.</p>
         </div>
-        <button
-          @click="openCreate"
-          class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-sky-500/90 to-indigo-600/90 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:from-sky-500 hover:to-indigo-600"
-        >
-          <span class="text-lg leading-none">+</span> Tambah Produk
-        </button>
+        <div class="reveal flex gap-2" data-delay="80">
+          <NuxtLink
+            v-if="useAuth().user.value?.data?.id"
+            :to="`/penjual/${useAuth().user.value.data.id}`"
+            class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-200 ring-1 ring-white/15 transition-colors hover:bg-white/10"
+          >
+            Lihat toko saya
+          </NuxtLink>
+          <button
+            @click="openCreate"
+            class="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-sky-100"
+          >
+            Tambah produk
+          </button>
+        </div>
       </div>
 
       <div v-stagger class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">

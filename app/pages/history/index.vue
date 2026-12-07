@@ -171,12 +171,15 @@ onMounted(async () => {
 
           <div class="divide-y divide-white/[0.06]">
             <div v-for="group in sellerGroups(trx)" :key="group.seller?.id ?? 'x'" class="px-5 py-4">
-              <p class="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-400">
+              <NuxtLink
+                :to="group.seller?.id ? `/penjual/${group.seller.id}` : '/produk'"
+                class="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-slate-400 transition-colors hover:text-white"
+              >
                 <span class="grid h-5 w-5 place-items-center rounded-md bg-white/10 text-[10px] text-slate-200">
                   {{ (group.seller?.name || "?").charAt(0).toUpperCase() }}
                 </span>
                 {{ group.seller?.name || "Penjual" }}
-              </p>
+              </NuxtLink>
 
               <div class="space-y-4">
                 <div v-for="order in group.orders" :key="order.id" class="flex gap-4">
