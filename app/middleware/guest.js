@@ -6,7 +6,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
   const loggedIn = isLoggedIn.value === "true" || isLoggedIn.value === true;
 
   if (loggedIn || user.value) {
-    console.log("Middleware [guest]: User detected in state. Redirecting to home.");
+    devLog.log("Middleware [guest]: User detected in state. Redirecting to home.");
     return navigateTo( next, { replace: true });
   }
 });

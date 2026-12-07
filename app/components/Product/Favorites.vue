@@ -53,7 +53,7 @@ const setupInfiniteScroll = () => {
             await loadNextFavoritesPage();
             setTimeout(() => setupInfiniteScroll(), 100);
           } catch (err) {
-            console.error("Failed to load next favorites page:", err);
+            devLog.error("Failed to load next favorites page:", err);
           }
         }
       }
@@ -80,7 +80,7 @@ const handleSearch = async () => {
     }
     setTimeout(() => setupInfiniteScroll(), 100);
   } catch (err) {
-    console.error("Failed to search favorites:", err);
+    devLog.error("Failed to search favorites:", err);
   }
 };
 
@@ -236,7 +236,7 @@ onMounted(async () => {
     await initializeFavorites(props.perPage, "");
     setTimeout(() => setupInfiniteScroll(), 100);
   } catch (err) {
-    console.error("Failed to initialize favorites:", err);
+    devLog.error("Failed to initialize favorites:", err);
   }
 });
 

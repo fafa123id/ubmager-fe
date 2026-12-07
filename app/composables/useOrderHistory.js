@@ -44,7 +44,7 @@ export const useOrderHistory = () => {
 
       return response.data;
     } catch (err) {
-      console.error("Failed to fetch order history:", err);
+      devLog.error("Failed to fetch order history:", err);
       error.value = err.response?.data?.message || "Failed to fetch orders";
       throw err;
     } finally {

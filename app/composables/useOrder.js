@@ -26,7 +26,7 @@ export const useOrder = () => {
 
       return order.value;
     } catch (err) {
-      console.error("Failed to fetch order:", err);
+      devLog.error("Failed to fetch order:", err);
       error.value = err.data?.message || "Failed to fetch order";
       throw err;
     } finally {
@@ -46,7 +46,7 @@ export const useOrder = () => {
       resetOrder();
       return response.data;
     } catch (err) {
-      console.error("Failed to finish order:", err);
+      devLog.error("Failed to finish order:", err);
       error.value = err.data?.message || "Failed to finish order";
       throw err;
     } finally {
@@ -61,7 +61,7 @@ export const useOrder = () => {
       resetOrder();
       return response.data;
     } catch (err) {
-      console.error("Failed to cancel order:", err);
+      devLog.error("Failed to cancel order:", err);
       error.value = err.data?.message || "Failed to cancel order";
       throw err;
     } finally {
@@ -75,7 +75,7 @@ export const useOrder = () => {
       const response = await nuxtApp.$api.post(`/api/rating/${orderId}`, ratingData);
       return response.data;
     } catch (err) {
-      console.error("Failed to rate order:", err);
+      devLog.error("Failed to rate order:", err);
       error.value = err.data?.message || "Failed to rate order";
       throw err;
     } finally {

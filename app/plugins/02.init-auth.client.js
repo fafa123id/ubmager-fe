@@ -1,14 +1,12 @@
 export default defineNuxtPlugin(() => {
-  const { fetchUser } = useAuth()
-  const { setLoading } = useLoading()
+  const { fetchUser, isLoggedIn } = useAuth();
+  const { setLoading } = useLoading();
 
-  setLoading(true)
+  if (!(isLoggedIn.value === true || isLoggedIn.value === "true")) {
+    setLoading(false);
+    return;
+  }
 
-  fetchUser()
-    .catch((error) => {
-      console.error("Auth Plugin: Gagal fetchUser saat init:", error)
-    })
-    .finally(() => {
-      setLoading(false)
-    })
-})
+  setLoading(true);
+  fetchUser().finally(() => setLoading(false));
+});

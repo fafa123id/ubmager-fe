@@ -45,7 +45,7 @@ const downloadReceipt = async (receipt) => {
     const url = await useOrder().downloadReceipt(receipt);
     window.open(url, "_blank");
   } catch (err) {
-    console.error("Failed to download receipt:", err);
+    devLog.error("Failed to download receipt:", err);
     useSwal().showError(err.data?.message || "Gagal mengunduh receipt");
   }
 };
@@ -75,7 +75,7 @@ const finishOrder = async (orderId) => {
       fetchOrderDetail();
     })
     .catch((err) => {
-      console.error("Failed to finish order:", err);
+      devLog.error("Failed to finish order:", err);
       useSwal().showError(err.data?.message || "Gagal menyelesaikan order");
     });
 };
@@ -102,7 +102,7 @@ const cancelOrder = async () => {
     useSwal().showSuccess("Order berhasil dibatalkan");
     fetchOrderDetail();
   } catch (err) {
-    console.error("Failed to cancel order:", err);
+    devLog.error("Failed to cancel order:", err);
     error.value = err.data?.message || "Gagal membatalkan order";
     useSwal().showError(error.value);
   } finally {
@@ -151,10 +151,10 @@ const fetchOrderDetail = async () => {
 
     // Baru fetch order dengan token yang valid
     const response = await useOrder().getOrderById(route.params.id);
-    console.log("Order detail response:", response);
+    devLog.log("Order detail response:", response);
     order.value = response;
   } catch (err) {
-    console.error("Failed to fetch order detail:", err);
+    devLog.error("Failed to fetch order detail:", err);
     error.value = err.data?.message || "Gagal memuat detail order";
     router.back().then(() => {
       window.location.reload();

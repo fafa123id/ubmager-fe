@@ -12,7 +12,7 @@ const successMsg = ref("");
 const canSubmit = computed(() => email.value.trim());
 
 const submit = async () => {
-  console.log(email.value);
+  devLog.log(email.value);
   errorMsg.value = "";
   successMsg.value = "";
   if (!canSubmit.value || loading.value) return;

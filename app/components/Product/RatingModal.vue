@@ -47,7 +47,7 @@ const handleFilterChange = async (ratingValue) => {
       fetchRatings(props.productId, 1, 3, ratingValue),
     ]);
   } catch (err) {
-    console.error("Failed to filter ratings:", err);
+    devLog.error("Failed to filter ratings:", err);
   }
 };
 
@@ -56,7 +56,7 @@ const handlePageChange = async (newPage) => {
   try {
     await fetchRatings(props.productId, newPage, 3, selectedRating.value);
   } catch (err) {
-    console.error("Failed to fetch ratings:", err);
+    devLog.error("Failed to fetch ratings:", err);
   }
 };
 
@@ -75,7 +75,7 @@ watch(
     }
     if (newVal) {
       initialize(props.productId, 1, 3, null).catch((err) => {
-        console.error("Failed to initialize ratings on show:", err);
+        devLog.error("Failed to initialize ratings on show:", err);
       });
     }
   }

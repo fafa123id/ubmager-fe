@@ -177,7 +177,7 @@ const submitRating = async () => {
     emit("success", response.data);
     emit("close");
   } catch (err) {
-    console.error("Error submitting rating:", err);
+    devLog.error("Error submitting rating:", err);
 
     // Handle validation errors from server
     if (err?.response?.data?.errors) {

@@ -25,7 +25,7 @@ export const useProductFilter = () => {
       
       return types.value
     } catch (err) {
-      console.error('Error fetching types:', err)
+      devLog.error('Error fetching types:', err)
       error.value = err?.response?.data?.message || 'Gagal memuat tipe produk'
       types.value = []
       return Promise.reject(err)
@@ -70,7 +70,7 @@ export const useProductFilter = () => {
       
       return categories.value
     } catch (err) {
-      console.error('Error fetching categories:', err)
+      devLog.error('Error fetching categories:', err)
       error.value = err?.response?.data?.message || 'Gagal memuat kategori produk'
       categories.value = []
       return Promise.reject(err)
@@ -213,7 +213,7 @@ export const useProductFilter = () => {
         fetchCategories(),
       ])
     } catch (err) {
-      console.error('Error initializing filters:', err)
+      devLog.error('Error initializing filters:', err)
       return Promise.reject(err)
     }
   }

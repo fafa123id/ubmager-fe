@@ -47,7 +47,7 @@ const clearError = (fieldName) => {
   }
 };
 const submit = async () => {
-  console.log(email.value);
+  devLog.log(email.value);
   errorMsg.value = "";
   successMsg.value = "";
   if (!canSubmit.value || loading.value) return;

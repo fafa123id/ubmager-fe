@@ -154,7 +154,7 @@ const handleCheckout = async () => {
     emit("checkout-success", res);
     close();
   } catch (error) {
-    console.error("Checkout error:", error);
+    devLog.error("Checkout error:", error);
     errorMessage.value =
       useFormat().apiError(error, "Gagal memproses checkout. Coba lagi.");
   } finally {

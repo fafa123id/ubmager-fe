@@ -1,75 +1,88 @@
 import axios from "axios";
-import { useAuth } from "~/composables/useAuth";
 
-export default defineNuxtPlugin((nuxtApp) => {
-  const { _clearAuth, token } = useAuth();
+const AUTH_FREE_URLS = ["/api/refresh", "/api/login", "/api/logout", "/api/register"];
+const EXPIRY_MARGIN_MS = 30 * 1000;
+
+export default defineNuxtPlugin(() => {
+  const config = useRuntimeConfig();
+  const { _clearAuth, isLoggedIn, tokenExpiresAt, setTokenExpiry } = useAuth();
 
   const api = axios.create({
-    baseURL: useNuxtApp().$config.public.apiBase,
-    headers: {
-      Accept: "application/json",
-    },
+    baseURL: config.public.apiBase,
+    headers: { Accept: "application/json" },
     withCredentials: true,
   });
 
-  // if (token().value) {
-  //   api.defaults.headers.common["Authorization"] = `Bearer ${token().value}`;
-  // }
-  useLoading().setLoading(true);
-  api.interceptors.response.use(
-    (response) => {
-      return response;
-    },
-    async (error) => {
-      const originalRequest = error.config;
+  let refreshing = null;
 
-      if (
-        error.response?.status === 401 &&
-        !originalRequest._retry &&
-        originalRequest.url !== "/api/refresh" &&
-        originalRequest.url !== "/api/login"
-      ) {
-        originalRequest._retry = true;
-
-        try {
-          console.log("Interceptor: Access token expired. Refreshing token...");
-
-          const response = await api.post("/api/refresh");
-          // const newAccessToken = response.data.access_token;
-          // token().value = newAccessToken;
-          // api.defaults.headers.common[
-          //   "Authorization"
-          // ] = `Bearer ${newAccessToken}`;
-          // originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
-          useLoading().setLoading(false);
-          return api(originalRequest);
-        } catch (refreshError) {
-          console.error(
-            "Interceptor: Gagal refresh token. Logout.",
-            refreshError
-          );
+  const refreshSession = () => {
+    if (!refreshing) {
+      refreshing = api
+        .post("/api/refresh", null, { _skipAuthRefresh: true })
+        .then((res) => {
+          setTokenExpiry(res.data?.expires_in);
+          return true;
+        })
+        .catch((err) => {
           _clearAuth();
-          const route = useRoute();
+          throw err;
+        })
+        .finally(() => {
+          refreshing = null;
+        });
+    }
+    return refreshing;
+  };
 
-          const isAuthRoute = route.path.startsWith("/auth");
+  const isAuthFree = (url = "") => AUTH_FREE_URLS.some((path) => url.startsWith(path));
+  const loggedIn = () => isLoggedIn.value === true || isLoggedIn.value === "true";
 
-          if (!isAuthRoute) {
-            if (route.meta.middleware === "auth") {
-              navigateTo("/", { replace: true });
-            }
-          }
-          useLoading().setLoading(false);
-          return Promise.reject(refreshError);
-        }
+  api.interceptors.request.use(async (request) => {
+    if (request._skipAuthRefresh || isAuthFree(request.url) || !loggedIn()) {
+      return request;
+    }
+    const expiresAt = Number(tokenExpiresAt.value || 0);
+    if (expiresAt && Date.now() > expiresAt - EXPIRY_MARGIN_MS) {
+      try {
+        await refreshSession();
+      } catch {
+        return request;
       }
-      useLoading().setLoading(false);
-      return Promise.reject(error);
+    }
+    return request;
+  });
+
+  api.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const request = error.config || {};
+      const shouldRefresh =
+        error.response?.status === 401 &&
+        !request._retry &&
+        !request._skipAuthRefresh &&
+        !isAuthFree(request.url) &&
+        loggedIn();
+
+      if (!shouldRefresh) {
+        return Promise.reject(error);
+      }
+
+      request._retry = true;
+      try {
+        await refreshSession();
+        return api(request);
+      } catch (refreshError) {
+        const route = useRoute();
+        const middleware = [].concat(route.meta.middleware || []);
+        if (!route.path.startsWith("/auth") && middleware.includes("auth")) {
+          navigateTo(`/auth/login?next=${encodeURIComponent(route.fullPath)}`, { replace: true });
+        }
+        return Promise.reject(error);
+      }
     }
   );
 
   return {
-    provide: {
-      api: api,
-    },
+    provide: { api },
   };
 });

@@ -44,7 +44,7 @@ export const useFavorites = () => {
         maxPage.value = 1;
         return;
       }
-      console.error("Error fetching favorites max page:", err);
+      devLog.error("Error fetching favorites max page:", err);
       error.value =
         err?.response?.data?.message || "Gagal memuat jumlah halaman";
       maxPage.value = 1;
@@ -100,7 +100,7 @@ export const useFavorites = () => {
         favorites.value = [];
         return;
       }
-      console.error("Error fetching favorites:", err);
+      devLog.error("Error fetching favorites:", err);
       error.value = err?.response?.data?.message || "Gagal memuat favorit";
       if (page === 1) {
         favorites.value = [];
@@ -132,7 +132,7 @@ export const useFavorites = () => {
       if (err.status === 500) {
         return;
       }
-      console.error("Error initializing favorites:", err);
+      devLog.error("Error initializing favorites:", err);
       return Promise.reject(err);
     }
   };
@@ -151,7 +151,7 @@ export const useFavorites = () => {
       await fetchFavorites(nextPage, perPage.value, searchQuery.value);
       return { hasMore: currentPage.value < maxPage.value };
     } catch (err) {
-      console.error("Error loading next page:", err);
+      devLog.error("Error loading next page:", err);
       return Promise.reject(err);
     }
   };
@@ -174,7 +174,7 @@ export const useFavorites = () => {
         maxPage: maxPage.value,
       };
     } catch (err) {
-      console.error("Error searching favorites:", err);
+      devLog.error("Error searching favorites:", err);
       return Promise.reject(err);
     }
   };
@@ -190,7 +190,7 @@ export const useFavorites = () => {
       if (err.status === 500) {
         return;
       }
-      console.error("Error adding favorite:", err);
+      devLog.error("Error adding favorite:", err);
       error.value = err?.response?.data?.message || "Gagal menambahkan favorit";
       return Promise.reject(err);
     } finally {
@@ -207,7 +207,7 @@ export const useFavorites = () => {
       if (err.status === 500) {
         return;
       } 
-      console.error("Error deleting favorite:", err);
+      devLog.error("Error deleting favorite:", err);
       error.value = err?.response?.data?.message || "Gagal menghapus favorit";
       return Promise.reject(err);
     } finally {

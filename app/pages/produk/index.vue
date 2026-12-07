@@ -27,7 +27,7 @@ const refetchWithFilters = async () => {
       fetchProducts(1, 10, filterParams),
     ]);
   } catch (err) {
-    console.error("Failed to refetch with filters:", err);
+    devLog.error("Failed to refetch with filters:", err);
   }
 };
 
@@ -36,7 +36,7 @@ const handlePageChange = async (newPage) => {
     const filterParams = getFilterParams();
     await fetchProducts(newPage, 10, filterParams);
   } catch (err) {
-    console.error("Failed to fetch products:", err);
+    devLog.error("Failed to fetch products:", err);
   }
 };
 
@@ -53,7 +53,7 @@ const handleResetFilters = async () => {
     await resetFilters();
     await refetchWithFilters();
   } catch (err) {
-    console.error("Failed to reset filters:", err);
+    devLog.error("Failed to reset filters:", err);
   }
 };
 
@@ -78,7 +78,7 @@ onMounted(async () => {
   try {
     await initialize(1, 10, {}, "all", category);
   } catch (err) {
-    console.error("Failed to initialize products:", err);
+    devLog.error("Failed to initialize products:", err);
   }
 });
 

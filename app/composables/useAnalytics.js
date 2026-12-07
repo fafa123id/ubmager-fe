@@ -5,7 +5,7 @@ export const useAnalytics = () => {
       const response = await nuxtApp.$api.get("/api/analytics/profile");
       return response.data;
     } catch (error) {
-      console.error("Gagal fetch analytics:", error);
+      devLog.error("Gagal fetch analytics:", error);
       return null;
     }
   };
@@ -14,7 +14,7 @@ export const useAnalytics = () => {
       const response = await nuxtApp.$api.get("/api/analytics");
       return response.data;
     } catch (error) {
-      console.error("Gagal fetch product analytics:", error);
+      devLog.error("Gagal fetch product analytics:", error);
       return null;
     }
   };

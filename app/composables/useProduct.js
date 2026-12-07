@@ -35,7 +35,7 @@ export const useProduct = () => {
 
       return maxPage.value;
     } catch (err) {
-      console.error("Error fetching max page:", err);
+      devLog.error("Error fetching max page:", err);
       error.value =
         err?.response?.data?.message || "Gagal memuat jumlah halaman";
       maxPage.value = 1;
@@ -78,7 +78,7 @@ export const useProduct = () => {
         page: currentPage.value,
       };
     } catch (err) {
-      console.error("Error fetching products:", err);
+      devLog.error("Error fetching products:", err);
       error.value = err?.response?.data?.message || "Gagal memuat produk";
       products.value = [];
       return Promise.reject(err);
@@ -115,7 +115,7 @@ export const useProduct = () => {
         page: currentPage.value,
       };
     } catch (err) {
-      console.error("Error initializing products:", err);
+      devLog.error("Error initializing products:", err);
       return Promise.reject(err);
     }
   };
@@ -130,7 +130,7 @@ export const useProduct = () => {
       const response = await nuxtApp.$api.get(`/api/rating/count/${id}`);
       return response.data.data?.count || 0;
     } catch (err) {
-      console.error("Error fetching rating count:", err);
+      devLog.error("Error fetching rating count:", err);
       return 0;
     }
   };
@@ -148,7 +148,7 @@ export const useProduct = () => {
       const response = await nuxtApp.$api.get(`/api/product/${id}`);
       return response.data;
     } catch (err) {
-      console.error("Error fetching product:", err);
+      devLog.error("Error fetching product:", err);
       error.value =
         err?.response?.data?.message || "Gagal memuat detail produk";
       return Promise.reject(err);
@@ -197,7 +197,7 @@ export const useProduct = () => {
       return response.data;
     }
     catch (err) {
-      console.error("Error during checkout:", err);
+      devLog.error("Error during checkout:", err);
       return Promise.reject(err);
     }
   };

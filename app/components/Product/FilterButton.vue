@@ -40,7 +40,7 @@ const handleToggleCategory = (category) => {
 
 onMounted(async () => {
   await initialize();
-  console.log(categories.value)
+  devLog.log(categories.value)
 
   if (props.input) {
     if (categories.value.includes(props.input)) {

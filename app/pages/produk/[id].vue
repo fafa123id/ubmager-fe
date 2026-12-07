@@ -77,7 +77,7 @@ const loadNegoState = async () => {
     acceptedNego.value = mine.find((n) => n.status === "accepted") || null;
     pendingNego.value = mine.find((n) => n.status === "pending") || null;
   } catch (err) {
-    console.error("Failed to load nego state:", err);
+    devLog.error("Failed to load nego state:", err);
   }
 };
 const handleAddCart = async () => {
@@ -129,7 +129,7 @@ const proccessDeleteFavorite = async (productId) => {
     is_favorited.value = false;
     isHoverFavorite.value = false;
   } catch (err) {
-    console.error("Failed to remove product from favorites:", err);
+    devLog.error("Failed to remove product from favorites:", err);
     useSwal().showError("Gagal menghapus produk dari favorit.");
   }
 };
@@ -166,7 +166,7 @@ onMounted(async () => {
       product.value.owner.id
     );
   } catch (err) {
-    console.error("Failed to fetch product detail:", err);
+    devLog.error("Failed to fetch product detail:", err);
     useSwal().showError("Gagal memuat detail produk.");
     goBack();
   }
@@ -183,7 +183,7 @@ const addToFavorite = async (productId) => {
     useSwal().showSuccess("Produk berhasil ditambahkan ke favorit.");
     is_favorited.value = true;
   } catch (err) {
-    console.error("Failed to add product to favorites:", err);
+    devLog.error("Failed to add product to favorites:", err);
     useSwal().showError("Gagal menambahkan produk ke favorit.");
   } finally {
     loadingProcess.value = false;

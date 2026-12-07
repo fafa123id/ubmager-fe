@@ -49,6 +49,7 @@ export default defineNuxtConfig({
       meta: [
         { name: "description", content: "Frontend SSR untuk UBMager" },
         { name: "theme-color", content: "#0f172a" },
+        { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-status-bar-style", content: "black" },
       ],

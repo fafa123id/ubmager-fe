@@ -40,7 +40,7 @@ export const useProductRating = () => {
       
       return maxPage.value
     } catch (err) {
-      console.error('Error fetching max page for ratings:', err)
+      devLog.error('Error fetching max page for ratings:', err)
       error.value = err?.response?.data?.message || 'Gagal memuat jumlah halaman'
       maxPage.value = 1
       return Promise.reject(err)
@@ -85,7 +85,7 @@ export const useProductRating = () => {
         page: currentPage.value,
       }
     } catch (err) {
-      console.error('Error fetching ratings:', err)
+      devLog.error('Error fetching ratings:', err)
       error.value = err?.response?.data?.message || 'Gagal memuat ulasan'
       ratings.value = []
       return Promise.reject(err)
@@ -115,7 +115,7 @@ export const useProductRating = () => {
         page: currentPage.value,
       }
     } catch (err) {
-      console.error('Error initializing ratings:', err)
+      devLog.error('Error initializing ratings:', err)
       return Promise.reject(err)
     }
   }
@@ -147,7 +147,7 @@ export const useProductRating = () => {
       const response = await nuxtApp.$api.get(`/api/seller-rating/${sellerId}`)
       return response.data || 0.0
     } catch (err) {
-      console.error('Error fetching seller rating:', err)
+      devLog.error('Error fetching seller rating:', err)
       error.value = err?.response?.data?.message || 'Gagal memuat rating penjual'
       return Promise.reject(err)
     } finally {

@@ -1,10 +1,17 @@
 export const useAuth = () => {
   const isLoggedIn = useCookie("isLoggedIn", {
-    maxAge: 60 * 60 * 24 * 30, // 30 days
+    maxAge: 60 * 60 * 24 * 7,
+    sameSite: "lax",
+  });
+  const tokenExpiresAt = useCookie("token_expires_at", {
+    maxAge: 60 * 60 * 24 * 7,
     sameSite: "lax",
   });
   const setIsLoggedIn = (value) => {
     isLoggedIn.value = value;
+  };
+  const setTokenExpiry = (expiresInSeconds) => {
+    tokenExpiresAt.value = expiresInSeconds ? Date.now() + Number(expiresInSeconds) * 1000 : null;
   };
   const nuxtApp = useNuxtApp();
   // const token = (maxage = 60) =>
@@ -17,9 +24,7 @@ export const useAuth = () => {
   const _clearAuth = () => {
     // token().value = null;
     user.value = null;
-    // if (nuxtApp.$api) {
-    //   delete nuxtApp.$api.defaults.headers.common["Authorization"];
-    // }
+    tokenExpiresAt.value = null;
     setIsLoggedIn(false);
   };
   // const _setAuthHeader = (accessToken) => {
@@ -38,14 +43,11 @@ export const useAuth = () => {
       const response = await nuxtApp.$api.get("/api/user");
       setIsLoggedIn(true);
       user.value = response.data;
-      console.log("Fetched user:", user.value);
       return user.value;
     } catch (error) {
-      if (error.response?.status !== 401) {
-        console.error("Gagal fetch user (bukan 401):", error);
-        _clearAuth();
-        return null;
-      }
+      devLog.warn("fetchUser failed", error?.response?.status);
+      _clearAuth();
+      return null;
     }
   };
   const changeEmail = async ({ otp, email }) => {
@@ -72,12 +74,11 @@ export const useAuth = () => {
         emailor_username,
         password,
       });
-      // token().value = response.data.access_token;
-      // _setAuthHeader(response.data.access_token);
+      setTokenExpiry(response.data?.expires_in);
       await fetchUser();
       return true;
     } catch (error) {
-      console.error("Login gagal:", error);
+      devLog.error("Login gagal:", error);
       _clearAuth();
       return Promise.reject(error);
     }
@@ -98,7 +99,7 @@ export const useAuth = () => {
         await nuxtApp.$api.post("/api/logout");
       }
     } catch (error) {
-      console.error("Logout gagal:", error);
+      devLog.error("Logout gagal:", error);
     }
 
     _clearAuth();
@@ -121,7 +122,7 @@ export const useAuth = () => {
         phone,
       });
     } catch (error) {
-      console.error("Register gagal:", error);
+      devLog.error("Register gagal:", error);
       return Promise.reject(error);
     }
   };
@@ -231,6 +232,8 @@ export const useAuth = () => {
     checkAuth,
     fetchUser,
     _clearAuth,
+    tokenExpiresAt,
+    setTokenExpiry,
     // _setAuthHeader,
     register,
     // loginWithToken,
