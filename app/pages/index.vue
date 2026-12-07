@@ -9,22 +9,8 @@ const ctaScroll = (id) => {
 const loadingState = ref(true);
 const { user, logout } = useAuth();
 
-const beMitra = async () => {
-  if (!user.value) {
-    useSwal().showError(
-      "Silakan masuk terlebih dahulu untuk mendaftar sebagai mitra."
-    );
-    navigateTo("/auth/login?next=/");
-    return;
-  }
-  if (!user.value.data.is_verified) {
-    useSwal().showError("Kamu belum terverifikasi.");
-    return;
-  }
-  useSwal().showInfo(
-    "Fitur pendaftaran mitra akan segera hadir",
-    "Nantikan pembaruan selanjutnya!"
-  );
+const beMitra = () => {
+  navigateTo("/mitra");
 };
 onMounted(async () => {
   const res = await useAnalytics().fetchProductAnalytics();

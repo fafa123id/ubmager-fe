@@ -10,7 +10,12 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  nego: {
+    type: Object,
+    default: null,
+  },
 });
+const unitPrice = computed(() => Number(props.nego?.nego_price ?? props.product?.price ?? 0));
 
 const emit = defineEmits(["close", "checkout-success"]);
 
@@ -79,7 +84,7 @@ const paymentMethods = [
 
 // Computed
 const subtotal = computed(() => {
-  return (props.product?.price || 0) * amount.value;
+  return unitPrice.value * amount.value;
 });
 
 const totalPrice = computed(() => {
@@ -143,14 +148,15 @@ const handleCheckout = async () => {
     const res = await checkoutProduct(
       props.product.id,
       amount.value,
-      selectedPayMethod.value
+      selectedPayMethod.value,
+      props.nego?.id ?? null
     );
     emit("checkout-success", res);
     close();
   } catch (error) {
     console.error("Checkout error:", error);
     errorMessage.value =
-      error.data?.message || "Gagal memproses checkout. Coba lagi.";
+      useFormat().apiError(error, "Gagal memproses checkout. Coba lagi.");
   } finally {
     isLoading.value = false;
   }
@@ -209,7 +215,10 @@ const decrement = () => {
           {{ product?.name || "Product" }}
         </p>
         <p class="text-sm text-slate-400 mt-1">
-          Harga: {{ formattedPrice(product?.price || 0) }}
+          Harga:
+          <span v-if="nego" class="line-through text-slate-500 mr-1">{{ formattedPrice(product?.price || 0) }}</span>
+          {{ formattedPrice(unitPrice) }}
+          <span v-if="nego" class="ml-1 rounded-md bg-emerald-500/20 px-2 py-0.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/30">Harga nego</span>
         </p>
       </div>
 
@@ -251,7 +260,7 @@ const decrement = () => {
         <!-- Subtotal -->
         <div class="flex items-center justify-between text-slate-300">
           <span class="text-sm">
-            Subtotal ({{ amount }} x {{ formattedPrice(product?.price || 0) }})
+            Subtotal ({{ amount }} x {{ formattedPrice(unitPrice) }})
           </span>
           <span class="font-semibold">{{ formattedPrice(subtotal) }}</span>
         </div>

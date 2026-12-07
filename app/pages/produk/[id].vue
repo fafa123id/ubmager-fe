@@ -50,7 +50,65 @@ const selectImage = (idx) => {
   selectedImage.value = idx;
 };
 const sellerRating = ref(null);
+const { addToCart } = useCart();
+const { myNegos } = useNego();
+const { formatPrice: formatIdr, apiError } = useFormat();
+const showNego = ref(false);
+const checkoutNego = ref(null);
+const acceptedNego = ref(null);
+const pendingNego = ref(null);
+const addingToCart = ref(false);
+const isOwner = computed(
+  () => !!product.value && useAuth().user.value?.data?.id === product.value.owner?.id
+);
+const requireLogin = (message) => {
+  if (useAuth().user.value !== null) return false;
+  useSwal().showInfo(message);
+  navigateTo(`/auth/login?next=/produk/${product.value.id}`);
+  return true;
+};
+const loadNegoState = async () => {
+  if (useAuth().isLoggedIn.value !== true || !product.value) return;
+  try {
+    const negos = await myNegos("pending,accepted");
+    const mine = negos.filter((n) => n.product_id === product.value.id);
+    acceptedNego.value = mine.find((n) => n.status === "accepted") || null;
+    pendingNego.value = mine.find((n) => n.status === "pending") || null;
+  } catch (err) {
+    console.error("Failed to load nego state:", err);
+  }
+};
+const handleAddCart = async () => {
+  if (!isAvailable.value) {
+    useSwal().showInfo("Maaf, produk ini sedang habis.");
+    return;
+  }
+  if (requireLogin("Silakan masuk untuk menambahkan ke keranjang.")) return;
+  addingToCart.value = true;
+  try {
+    await addToCart(product.value.id, 1);
+    const result = await useSwal().confirmAction(
+      "Masuk keranjang!",
+      "Produk berhasil ditambahkan. Lihat keranjang sekarang?",
+      "success"
+    );
+    if (result.isConfirmed) navigateTo("/cart");
+  } catch (err) {
+    useSwal().showError(apiError(err, "Gagal menambahkan ke keranjang."));
+  } finally {
+    addingToCart.value = false;
+  }
+};
+const openNego = () => {
+  if (requireLogin("Silakan masuk untuk mengajukan nego.")) return;
+  showNego.value = true;
+};
+const checkoutWithNego = () => {
+  checkoutNego.value = acceptedNego.value;
+  showCheckout.value = true;
+};
 const handleAddToCart = async () => {
+  checkoutNego.value = null;
   if (!isAvailable.value) {
     useSwal().showInfo("Maaf, produk ini sedang habis.");
     return;
@@ -101,6 +159,7 @@ onMounted(async () => {
     if (useAuth().isLoggedIn.value === true) {
       const fav = await getIsFavoriteByProductId(product.value.id);
       is_favorited.value = fav;
+      await loadNegoState();
     }
 
     ratingCount.value = await getRatingCountByProductId(product.value.id);
@@ -148,9 +207,16 @@ const handleCheckoutSuccess = (param) => {
   <div class="relative min-h-dvh text-slate-100 overflow-hidden">
     <ProductCheckout
       :product="product"
+      :nego="checkoutNego"
       :isOpen="showCheckout"
       @close="showCheckout = false"
       @checkout-success="handleCheckoutSuccess"
+    />
+    <ProductNegoModal
+      :product="product"
+      :isOpen="showNego"
+      @close="showNego = false"
+      @submitted="loadNegoState"
     />
     <!-- BG -->
     <div
@@ -570,68 +636,122 @@ const handleCheckoutSuccess = (param) => {
             </p>
           </div>
 
-          <!-- Action Buttons -->
-          <div class="flex gap-3 pt-4">
+          <div
+            v-if="acceptedNego && !isOwner"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4"
+          >
+            <div>
+              <p class="text-sm font-semibold text-emerald-300">Nego kamu diterima penjual</p>
+              <p class="text-sm text-slate-300">
+                Harga untukmu: <span class="font-semibold">{{ formatIdr(acceptedNego.nego_price) }}</span>
+                · berlaku untuk satu kali pembelian, termasuk lewat keranjang
+              </p>
+            </div>
             <button
               v-if="isAvailable"
-              @click="handleAddToCart"
-              class="flex-1 rounded-lg bg-gradient-to-r from-sky-500/90 to-indigo-600/90 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/20 transition-all duration-200 hover:from-sky-500 hover:to-indigo-600 hover:ring-white/30 active:scale-95"
+              @click="checkoutWithNego"
+              class="rounded-lg bg-emerald-500/90 px-4 py-2 text-sm font-semibold text-white ring-1 ring-emerald-400/50 transition hover:bg-emerald-500"
             >
-              <svg
-                class="h-4 w-4 inline mr-2"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M7 4V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1h4a1 1 0 0 1 0 2h-1.06l-.736 14.736A2 2 0 0 1 15.21 22H8.79a2 2 0 0 1-1.994-1.864L6.06 6H5a1 1 0 0 1 0-2h2zm2 2h6v11H9V6z"
-                />
-              </svg>
-              Beli Sekarang
+              Beli dengan harga nego
             </button>
+          </div>
+          <div
+            v-else-if="pendingNego && !isOwner"
+            class="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm"
+          >
+            <p class="font-semibold text-amber-300">Penawaranmu sedang menunggu respon penjual</p>
+            <p class="text-slate-300">
+              Kamu menawar {{ formatIdr(pendingNego.nego_price) }}.
+              <NuxtLink to="/nego" class="font-semibold text-sky-400 underline hover:text-sky-300">Lihat nego saya</NuxtLink>
+            </p>
+          </div>
 
-            <button
-              v-else
-              disabled
-              class="flex-1 rounded-lg bg-slate-700/50 px-4 py-3 text-sm font-semibold text-slate-400 ring-1 ring-slate-600/50 cursor-not-allowed"
-            >
-              Produk Habis
-            </button>
-
-            <button
-              v-if="useAuth().user.value && !is_favorited"
-              @click="addToFavorite(product.id)"
-              :disabled="loadingProcess"
-              :class="loadingProcess ? 'opacity-50 cursor-not-allowed' : ''"
-              class="rounded-lg border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 transition-all duration-200 hover:bg-white/10 hover:border-white/25"
-            >
-              Tambah ke Favorit
-            </button>
-            <button
-              v-else-if="useAuth().user.value && is_favorited"
-              @click="proccessDeleteFavorite(product.id)"
-              @mouseenter="isHoverFavorite = true"
-              @mouseleave="isHoverFavorite = false"
-              :disabled="loadingProcess"
-              :class="[
-                loadingProcess ? 'opacity-50 cursor-not-allowed' : '',
-                isHoverFavorite
-                  ? 'border-red-400 bg-red-500/20 text-red-300'
-                  : 'border-sky-400/50 bg-sky-500/20 text-sky-300',
-              ]"
-              class="rounded-lg px-6 py-3 text-sm font-semibold transition-all duration-200"
-            >
-              {{
-                isHoverFavorite
-                  ? "Hapus produk dari Favorit"
-                  : "Produk telah ada di Favorit"
-              }}
-            </button>
+          <!-- Action Buttons -->
+          <div
+            v-if="isOwner"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-400/30 bg-sky-500/10 p-4"
+          >
+            <p class="text-sm text-slate-300">Ini produk milikmu.</p>
             <NuxtLink
-              v-else
-              :to="`/auth/login?next=/produk/${product.id}`"
-              class="rounded-lg border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 transition-all duration-200 hover:bg-white/10 hover:border-white/25"
-              >Masuk untuk menambahkan ke Favorit</NuxtLink
+              to="/seller?tab=produk"
+              class="rounded-lg bg-gradient-to-r from-sky-500/90 to-indigo-600/90 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:from-sky-500 hover:to-indigo-600"
             >
+              Kelola di Seller Center
+            </NuxtLink>
+          </div>
+          <div v-else class="space-y-3 pt-4">
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <button
+                v-if="isAvailable"
+                @click="handleAddToCart"
+                class="flex-1 rounded-lg bg-gradient-to-r from-sky-500/90 to-indigo-600/90 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/20 transition-all duration-200 hover:from-sky-500 hover:to-indigo-600 hover:ring-white/30 active:scale-95"
+              >
+                Beli Sekarang
+              </button>
+              <button
+                v-if="isAvailable"
+                @click="handleAddCart"
+                :disabled="addingToCart"
+                class="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-sky-400/40 bg-sky-500/10 px-4 py-3 text-sm font-semibold text-sky-300 transition-all duration-200 hover:border-sky-400/60 hover:bg-sky-500/20 active:scale-95 disabled:opacity-50"
+              >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                {{ addingToCart ? "Menambahkan..." : "+ Keranjang" }}
+              </button>
+              <button
+                v-if="!isAvailable"
+                disabled
+                class="flex-1 rounded-lg bg-slate-700/50 px-4 py-3 text-sm font-semibold text-slate-400 ring-1 ring-slate-600/50 cursor-not-allowed"
+              >
+                Produk Habis
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <button
+                v-if="isAvailable && !acceptedNego && !pendingNego"
+                @click="openNego"
+                class="flex-1 rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-white/25 hover:bg-white/10"
+              >
+                Ajukan Nego
+              </button>
+              <button
+                v-if="useAuth().user.value && !is_favorited"
+                @click="addToFavorite(product.id)"
+                :disabled="loadingProcess"
+                :class="loadingProcess ? 'opacity-50 cursor-not-allowed' : ''"
+                class="flex-1 rounded-lg border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 transition-all duration-200 hover:bg-white/10 hover:border-white/25"
+              >
+                Tambah ke Favorit
+              </button>
+              <button
+                v-else-if="useAuth().user.value && is_favorited"
+                @click="proccessDeleteFavorite(product.id)"
+                @mouseenter="isHoverFavorite = true"
+                @mouseleave="isHoverFavorite = false"
+                :disabled="loadingProcess"
+                :class="[
+                  loadingProcess ? 'opacity-50 cursor-not-allowed' : '',
+                  isHoverFavorite
+                    ? 'border-red-400 bg-red-500/20 text-red-300'
+                    : 'border-sky-400/50 bg-sky-500/20 text-sky-300',
+                ]"
+                class="flex-1 rounded-lg px-6 py-3 text-sm font-semibold transition-all duration-200"
+              >
+                {{
+                  isHoverFavorite
+                    ? "Hapus produk dari Favorit"
+                    : "Produk telah ada di Favorit"
+                }}
+              </button>
+              <NuxtLink
+                v-else
+                :to="`/auth/login?next=/produk/${product.id}`"
+                class="flex-1 rounded-lg border border-white/15 bg-white/5 px-6 py-3 text-center text-sm font-semibold text-slate-200 transition-all duration-200 hover:bg-white/10 hover:border-white/25"
+                >Masuk untuk menambahkan ke Favorit</NuxtLink
+              >
+            </div>
           </div>
         </div>
       </div>

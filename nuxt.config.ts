@@ -5,6 +5,11 @@ export default defineNuxtConfig({
     // Homepage pre-rendered at build time
     "/": { prerender: true },
     "/auth/**": { ssr: false },
+    "/cart": { ssr: false },
+    "/nego": { ssr: false },
+    "/mitra": { ssr: false },
+    "/seller": { ssr: false },
+    "/transaction/**": { ssr: false },
   },
   compatibilityDate: "2025-07-15",
   css: ["./app/assets/css/main.css"],

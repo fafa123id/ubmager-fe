@@ -98,7 +98,7 @@ const cancelOrder = async () => {
 
     // Tunggu interceptor selesai refresh jika ada 401
     await waitForRefreshIfNeeded();
-    await useOrder().cancelOrder(route.params.id);
+    await useOrder().cancelOrder(order.value.transaction_id);
     useSwal().showSuccess("Order berhasil dibatalkan");
     fetchOrderDetail();
   } catch (err) {
@@ -502,7 +502,15 @@ const OpenRatingModal = (id, name) => {
               >
                 <span class="text-slate-400">Harga Satuan</span>
                 <span class="font-semibold text-slate-200">
-                  {{ formattedPrice(order.product?.price || 0) }}
+                  {{ formattedPrice(order.quantity ? order.total_price / order.quantity : 0) }}
+                </span>
+              </div>
+              <div
+                class="flex items-center justify-between pb-3 border-b border-white/10"
+              >
+                <span class="text-slate-400">Subtotal Produk</span>
+                <span class="font-semibold text-slate-200">
+                  {{ formattedPrice(order.total_price) }}
                 </span>
               </div>
               <!-- Biaya Aplikasi -->
@@ -525,13 +533,24 @@ const OpenRatingModal = (id, name) => {
               </div>
               <!-- Total Price -->
               <div class="flex items-center justify-between pt-3">
-                <span class="text-slate-300 font-semibold">Total Harga</span>
+                <span class="text-slate-300 font-semibold">Total Pembayaran</span>
                 <span
                   class="text-2xl font-bold bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent"
                 >
-                  {{ formattedPrice(order.total_price) }}
+                  {{ formattedPrice(order.transaction?.total_price ?? order.total_price) }}
                 </span>
               </div>
+              <NuxtLink
+                v-if="(order.transaction?.orders?.length || 0) > 1"
+                :to="`/transaction/${order.transaction.receipt}`"
+                class="mt-2 flex items-center justify-between rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-300 transition hover:bg-sky-500/20"
+              >
+                <span>
+                  Satu transaksi dengan {{ order.transaction.orders.length - 1 }} pesanan lain.
+                  Biaya aplikasi dibayar sekali per transaksi.
+                </span>
+                <span class="font-semibold">Lihat transaksi →</span>
+              </NuxtLink>
             </div>
             <button
               v-if="order.status === 'processed'"

@@ -186,12 +186,13 @@ export const useProduct = () => {
   const clearError = () => {
     error.value = null;
   };
-  const checkoutProduct = async (productId, quantity, pay_method) => {
+  const checkoutProduct = async (productId, quantity, pay_method, negoId = null) => {
     try {
       const response = await nuxtApp.$api.post(`/api/checkout`, {
         product_id: productId,
         quantity,
         pay_method,
+        nego_id: negoId,
       });
       return response.data;
     }
