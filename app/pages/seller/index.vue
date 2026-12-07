@@ -136,12 +136,33 @@ const toggleVisibility = async (product) => {
   }
 };
 
+const activeOrdersWarning = ({ unpaid_orders: unpaid = 0, ongoing_orders: ongoing = 0 }) => {
+  const lines = [];
+  if (unpaid > 0) lines.push(`${unpaid} pesanan belum dibayar akan dibatalkan otomatis.`);
+  if (ongoing > 0) lines.push(`${ongoing} pesanan yang sudah dibayar tetap harus kamu proses sampai selesai.`);
+  return lines.join(" ");
+};
+
 const removeProduct = async (product) => {
-  const confirm = await useSwal().confirmAction("Hapus produk?", `${product.name} akan dihapus permanen.`);
+  const confirm = await useSwal().confirmAction(
+    "Hapus produk?",
+    `${product.name} akan dihapus dari katalog. Riwayat pesanan tetap tersimpan.`
+  );
   if (!confirm.isConfirmed) return;
   busyKey.value = `p-${product.id}`;
   try {
-    await deleteProduct(product.id);
+    try {
+      await deleteProduct(product.id);
+    } catch (err) {
+      if (err?.response?.status !== 409) throw err;
+      const forced = await useSwal().confirmAction(
+        "Masih ada pesanan aktif",
+        `${activeOrdersWarning(err.response.data?.data || {})} Tetap hapus produk ini?`
+      );
+      if (!forced.isConfirmed) return;
+      await deleteProduct(product.id, true);
+      await loadOrders();
+    }
     useSwal().showSuccess("Produk dihapus");
     await loadProducts();
   } catch (err) {
@@ -154,7 +175,7 @@ const removeProduct = async (product) => {
 const processIncoming = async (order) => {
   const confirm = await useSwal().confirmAction(
     "Proses pesanan?",
-    `Tandai ${order.quantity}× ${order.product?.name} sebagai dikirim/diserahkan ke pembeli.`,
+    `Tandai ${order.quantity}× ${order.product_name || order.product?.name} sebagai dikirim/diserahkan ke pembeli.`,
     "question"
   );
   if (!confirm.isConfirmed) return;
@@ -355,11 +376,11 @@ onMounted(async () => {
           class="rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xl sm:p-5"
         >
           <div class="flex gap-4">
-            <img :src="order.product?.image1" :alt="order.product?.name" class="h-16 w-16 flex-shrink-0 rounded-xl object-cover ring-1 ring-white/10" />
+            <img :src="order.product?.image1" :alt="order.product_name || order.product?.name" class="h-16 w-16 flex-shrink-0 rounded-xl object-cover ring-1 ring-white/10" />
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="truncate font-semibold text-slate-100">{{ order.product?.name }}</p>
+                  <p class="truncate font-semibold text-slate-100">{{ order.product_name || order.product?.name }}</p>
                   <p class="text-xs text-slate-400">
                     {{ formatDate(order.created_at) }}
                   </p>

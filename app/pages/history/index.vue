@@ -53,7 +53,12 @@ const sellerGroups = (trx) => {
 };
 
 const itemCount = (trx) => trx.orders.reduce((sum, o) => sum + Number(o.quantity), 0);
-const unitPrice = (order) => (order.quantity ? Number(order.total_price) / Number(order.quantity) : 0);
+const unitPrice = (order) =>
+  order.unit_price != null
+    ? Number(order.unit_price)
+    : order.quantity
+      ? Number(order.total_price) / Number(order.quantity)
+      : 0;
 
 const fetchOrders = async () => {
   try {
@@ -87,7 +92,7 @@ const pay = (trx) => {
 const confirmReceived = async (order) => {
   const confirmation = await useSwal().confirmAction(
     "Pesanan sudah diterima?",
-    `${order.product?.name} akan ditandai selesai dan tidak bisa diubah lagi.`,
+    `${order.product_name || order.product?.name} akan ditandai selesai dan tidak bisa diubah lagi.`,
     "question"
   );
   if (!confirmation.isConfirmed) return;
@@ -107,7 +112,7 @@ const ratingOrderId = ref(null);
 const ratingProductName = ref("");
 const openRating = (order) => {
   ratingOrderId.value = order.id;
-  ratingProductName.value = order.product?.name || "";
+  ratingProductName.value = order.product_name || order.product?.name || "";
   showRatingModal.value = true;
 };
 
@@ -194,14 +199,14 @@ onMounted(async () => {
                   <NuxtLink :to="`/order/${order.id}`" class="flex-shrink-0">
                     <img
                       :src="order.product?.image1"
-                      :alt="order.product?.name"
+                      :alt="order.product_name || order.product?.name"
                       class="h-[72px] w-[72px] rounded-2xl object-cover ring-1 ring-white/10 transition-[scale] duration-500 hover:scale-105"
                     />
                   </NuxtLink>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-start justify-between gap-3">
                       <NuxtLink :to="`/order/${order.id}`" class="min-w-0">
-                        <p class="truncate font-semibold text-slate-100 hover:text-sky-300">{{ order.product?.name }}</p>
+                        <p class="truncate font-semibold text-slate-100 hover:text-sky-300">{{ order.product_name || order.product?.name }}</p>
                         <p class="text-sm text-slate-400">{{ order.quantity }} × {{ formatPrice(unitPrice(order)) }}</p>
                       </NuxtLink>
                       <span class="tabular-price whitespace-nowrap text-sm font-semibold text-slate-200">{{ formatPrice(order.total_price) }}</span>

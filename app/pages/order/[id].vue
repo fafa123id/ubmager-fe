@@ -355,7 +355,7 @@ const OpenRatingModal = (id, name) => {
         </div>
         <button
           v-if="order.status === 'finished' && order.is_rated == false"
-          @click="OpenRatingModal(order.id, order.product.name)"
+          @click="OpenRatingModal(order.id, order.product_name || order.product?.name)"
           class="px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white hover:from-yellow-500 hover:to-orange-600 ring-1 ring-yellow-300/50 hover:ring-yellow-300 shadow-lg hover:shadow-xl"
         >
           <span class="text-xl"> ⭐ </span>
@@ -388,7 +388,7 @@ const OpenRatingModal = (id, name) => {
               >
                 <img
                   :src="productImages[0]"
-                  :alt="order.product?.name"
+                  :alt="order.product_name || order.product?.name"
                   class="w-full h-full object-cover"
                 />
               </div>
@@ -416,7 +416,7 @@ const OpenRatingModal = (id, name) => {
                 <div>
                   <p class="text-xs text-slate-400 mb-1">Nama Produk</p>
                   <h3 class="text-xl font-bold text-slate-100">
-                    {{ order.product?.name || "N/A" }}
+                    {{ order.product_name || order.product?.name || "N/A" }}
                   </h3>
                 </div>
 
@@ -444,10 +444,13 @@ const OpenRatingModal = (id, name) => {
                 <div>
                   <p class="text-xs text-slate-400 mb-1">Penjual</p>
                   <p class="text-sm text-slate-300 line-clamp-3">
-                    {{ order.product?.user.name || "N/A" }}
+                    {{ order.product?.user?.name || "N/A" }}
                   </p>
                 </div>
-                <div>
+                <p v-if="order.product?.deleted_at" class="text-xs text-amber-300">
+                  Produk ini sudah dihapus penjual.
+                </p>
+                <div v-else>
                   <NuxtLink
                     :to="`/produk/${order.product?.id}`"
                     class="inline-flex rounded-lg bg-gradient-to-r from-sky-500/90 to-indigo-600/90 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/20 hover:from-sky-600/90 hover:to-indigo-700/90 transition-all duration-200"

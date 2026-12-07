@@ -27,8 +27,8 @@ export const useSeller = () => {
     return res.data;
   };
 
-  const deleteProduct = async (id) => {
-    const res = await nuxtApp.$api.delete(`/api/product/${id}`);
+  const deleteProduct = async (id, force = false) => {
+    const res = await nuxtApp.$api.delete(`/api/product/${id}`, { params: force ? { force: true } : {} });
     return res.data;
   };
 

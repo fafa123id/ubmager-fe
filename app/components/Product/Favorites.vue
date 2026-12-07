@@ -217,8 +217,9 @@ const handleAddToCart = (productId) => {
 watch(
   () => useAuth().isLoggedIn.value,
   async () => {
-    if (useAuth().isLoggedIn.value === false) {
+    if (!useAuth().isLoggedIn.value) {
       favorites.value = [];
+      error.value = null;
       return;
     }
   },
@@ -230,7 +231,7 @@ onMounted(async () => {
     while (useLoading().loadingState.value === true) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    if (useAuth().isLoggedIn.value === false) {
+    if (!useAuth().isLoggedIn.value) {
       return;
     }
     await initializeFavorites(props.perPage, "");
@@ -455,7 +456,7 @@ onUnmounted(() => {
 
         <!-- Not Logged In State -->
         <div
-          v-else-if="useAuth().isLoggedIn.value === false"
+          v-else-if="!useAuth().isLoggedIn.value"
           class="rounded-2xl border border-white/10 bg-slate-900/60 p-12 text-center backdrop-blur-xl"
         >
           <svg
