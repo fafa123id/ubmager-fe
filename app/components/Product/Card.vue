@@ -106,7 +106,7 @@ const quickAdd = async () => {
         v-if="isAvailable"
         @click.prevent.stop="quickAdd"
         :disabled="adding"
-        class="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-slate-900 shadow-lg shadow-black/30 transition-[scale,background-color,opacity] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-110 hover:bg-sky-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover/card:opacity-100"
+        class="absolute bottom-2 right-2 grid h-9 w-9 place-items-center sm:bottom-3 sm:right-3 sm:h-10 sm:w-10 rounded-full bg-white text-slate-900 shadow-lg shadow-black/30 transition-[scale,background-color,opacity] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-110 hover:bg-sky-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover/card:opacity-100"
         :class="justAdded ? '!bg-emerald-400 sm:!opacity-100' : ''"
         :aria-label="`Tambah ${product.name} ke keranjang`"
       >
@@ -125,14 +125,14 @@ const quickAdd = async () => {
       </button>
     </div>
 
-    <div class="flex flex-1 flex-col gap-1.5 p-4">
-      <p class="text-xs text-slate-400">{{ product.category }}</p>
-      <h3 class="line-clamp-2 text-[15px] font-semibold leading-snug text-slate-100">{{ product.name }}</h3>
-      <p v-if="product.sold" class="text-xs text-slate-500">{{ product.sold }} terjual</p>
-      <p v-else-if="ownerName" class="truncate text-xs text-slate-500">oleh {{ ownerName }}</p>
+    <div class="flex min-w-0 flex-1 flex-col gap-1 p-3 sm:gap-1.5 sm:p-4">
+      <p class="truncate text-[11px] text-slate-400 sm:text-xs">{{ product.category }}</p>
+      <h3 class="line-clamp-2 break-words text-sm font-semibold leading-snug text-slate-100 sm:text-[15px]">{{ product.name }}</h3>
+      <p v-if="product.sold" class="text-[11px] text-slate-500 sm:text-xs">{{ product.sold }} terjual</p>
+      <p v-else-if="ownerName" class="truncate text-[11px] text-slate-500 sm:text-xs">oleh {{ ownerName }}</p>
 
-      <div class="mt-auto flex items-end justify-between gap-2 pt-3">
-        <span class="tabular-price text-lg font-extrabold text-white">{{ formatPrice(product.price) }}</span>
+      <div class="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1 pt-2 sm:pt-3">
+        <span class="tabular-price text-[15px] font-extrabold text-white sm:text-lg">{{ formatPrice(product.price) }}</span>
         <span v-if="rating > 0" class="flex items-center gap-1 text-xs text-slate-300">
           <svg class="h-3.5 w-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
             <path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.07 3.29a1 1 0 0 0 .95.69h3.46c.97 0 1.37 1.24.59 1.81l-2.8 2.03a1 1 0 0 0-.36 1.12l1.07 3.3c.3.91-.76 1.68-1.54 1.11l-2.8-2.03a1 1 0 0 0-1.18 0l-2.8 2.03c-.78.57-1.84-.2-1.54-1.12l1.07-3.29a1 1 0 0 0-.36-1.12L2.98 8.72c-.78-.57-.38-1.81.59-1.81h3.46a1 1 0 0 0 .95-.69l1.07-3.29Z" />
