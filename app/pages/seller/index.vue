@@ -220,7 +220,7 @@ onMounted(async () => {
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span class="rounded-md bg-sky-500/20 px-3 py-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/30">Mitra</span>
-          <h1 class="mt-3 text-3xl font-bold tracking-tight">Seller Center</h1>
+          <h1 class="mt-3 text-4xl font-extrabold sm:text-5xl">Seller Center</h1>
           <p class="mt-1 text-sm text-slate-400">Kelola produk, pesanan masuk, dan penawaran harga.</p>
         </div>
         <button
@@ -231,7 +231,7 @@ onMounted(async () => {
         </button>
       </div>
 
-      <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div v-stagger class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button
           v-for="s in stats"
           :key="s.label"
@@ -239,29 +239,18 @@ onMounted(async () => {
           class="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-left backdrop-blur-xl transition hover:border-white/20"
         >
           <p class="text-xs text-slate-400">{{ s.label }}</p>
-          <p class="mt-1 text-2xl font-bold text-slate-100">{{ s.value }}</p>
+          <p class="tabular-price mt-1 text-2xl font-extrabold text-slate-100">{{ s.value }}</p>
         </button>
       </div>
 
-      <div class="mt-6 flex gap-2 border-b border-white/10">
-        <button
-          v-for="tab in tabs"
-          :key="tab.value"
-          @click="setTab(tab.value)"
-          class="relative -mb-px px-4 py-2.5 text-sm font-semibold transition"
-          :class="activeTab === tab.value ? 'text-white' : 'text-slate-400 hover:text-slate-200'"
-        >
-          {{ tab.label }}
-          <span
-            v-if="activeTab === tab.value"
-            class="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600"
-          ></span>
-        </button>
+      <div class="reveal mt-8" data-delay="140">
+        <SegmentedTabs :model-value="activeTab" :options="tabs" @update:model-value="setTab" />
       </div>
     </section>
 
     <section class="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div v-if="activeTab === 'produk'" class="space-y-4">
+      <Transition name="swap" mode="out-in">
+      <div v-if="activeTab === 'produk'" key="produk" class="space-y-4">
         <input
           v-model="productQuery"
           type="search"
@@ -284,7 +273,7 @@ onMounted(async () => {
           </button>
         </div>
 
-        <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-else v-stagger class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div
             v-for="product in filteredProducts"
             :key="product.id"
@@ -308,11 +297,11 @@ onMounted(async () => {
             <div class="space-y-3 p-4">
               <div>
                 <p class="truncate font-semibold text-slate-100">{{ product.name }}</p>
-                <p class="text-xs text-slate-400">{{ product.type }} · {{ product.category }}</p>
+                <p class="text-xs text-slate-400">{{ product.category }}</p>
               </div>
               <div class="flex items-center justify-between text-sm">
                 <span class="font-semibold text-sky-300">{{ formatPrice(product.price) }}</span>
-                <span class="text-slate-400">Stok {{ product.quantity }} · ★ {{ Number(product.rating || 0).toFixed(1) }}</span>
+                <span class="text-slate-400">Stok {{ product.quantity }}</span>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <button
@@ -341,18 +330,8 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div v-else-if="activeTab === 'pesanan'" class="space-y-4">
-        <div class="flex gap-2 overflow-x-auto pb-1">
-          <button
-            v-for="f in orderFilters"
-            :key="f.label"
-            @click="orderFilter = f.value"
-            class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition"
-            :class="orderFilter === f.value ? 'bg-gradient-to-br from-sky-500/15 to-indigo-600/15 text-white ring-1 ring-white/15' : 'bg-white/5 text-slate-300 ring-1 ring-white/5 hover:bg-white/10'"
-          >
-            {{ f.label }}
-          </button>
-        </div>
+      <div v-else-if="activeTab === 'pesanan'" key="pesanan" class="space-y-4">
+        <SegmentedTabs v-model="orderFilter" :options="orderFilters" size="sm" />
 
         <div v-if="loading.orders" class="space-y-3">
           <div v-for="i in 3" :key="i" class="h-28 animate-pulse rounded-2xl border border-white/10 bg-slate-900/60"></div>
@@ -361,7 +340,7 @@ onMounted(async () => {
           Belum ada pesanan di filter ini.
         </div>
 
-        <template v-else>
+        <div v-else :key="String(orderFilter)" v-stagger class="space-y-4">
         <div
           v-for="order in filteredOrders"
           :key="order.id"
@@ -374,7 +353,7 @@ onMounted(async () => {
                 <div class="min-w-0">
                   <p class="truncate font-semibold text-slate-100">{{ order.product?.name }}</p>
                   <p class="text-xs text-slate-400">
-                    {{ order.transaction?.receipt }} · {{ formatDate(order.created_at) }}
+                    {{ formatDate(order.created_at) }}
                   </p>
                 </div>
                 <StatusBadge :label="orderStatus[order.status]?.label || order.status" :classes="orderStatus[order.status]?.classes" />
@@ -401,21 +380,11 @@ onMounted(async () => {
             </button>
           </div>
         </div>
-        </template>
+        </div>
       </div>
 
-      <div v-else class="space-y-4">
-        <div class="flex gap-2 overflow-x-auto pb-1">
-          <button
-            v-for="f in negoFilters"
-            :key="f.label"
-            @click="negoFilter = f.value"
-            class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition"
-            :class="negoFilter === f.value ? 'bg-gradient-to-br from-sky-500/15 to-indigo-600/15 text-white ring-1 ring-white/15' : 'bg-white/5 text-slate-300 ring-1 ring-white/5 hover:bg-white/10'"
-          >
-            {{ f.label }}
-          </button>
-        </div>
+      <div v-else key="nego" class="space-y-4">
+        <SegmentedTabs v-model="negoFilter" :options="negoFilters" size="sm" />
 
         <div v-if="loading.negos" class="space-y-3">
           <div v-for="i in 3" :key="i" class="h-28 animate-pulse rounded-2xl border border-white/10 bg-slate-900/60"></div>
@@ -424,7 +393,7 @@ onMounted(async () => {
           Tidak ada penawaran di filter ini.
         </div>
 
-        <template v-else>
+        <div v-else :key="String(negoFilter)" v-stagger class="space-y-4">
         <div
           v-for="nego in filteredNegos"
           :key="nego.id"
@@ -436,7 +405,7 @@ onMounted(async () => {
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
                   <p class="truncate font-semibold text-slate-100">{{ nego.product?.name }}</p>
-                  <p class="text-xs text-slate-400">dari {{ nego.user?.name }} · {{ formatDate(nego.created_at) }}</p>
+                  <p class="text-xs text-slate-400">dari {{ nego.user?.name }}, {{ formatDate(nego.created_at) }}</p>
                 </div>
                 <StatusBadge :label="negoStatus[nego.status]?.label || nego.status" :classes="negoStatus[nego.status]?.classes" />
               </div>
@@ -464,8 +433,9 @@ onMounted(async () => {
             </button>
           </div>
         </div>
-        </template>
+        </div>
       </div>
+      </Transition>
     </section>
   </div>
 </template>

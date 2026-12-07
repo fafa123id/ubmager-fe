@@ -92,11 +92,8 @@ const canNext = computed(() => {
 
     <section class="relative mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
       <div class="text-center">
-        <span class="rounded-md bg-sky-500/20 px-3 py-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/30">
-          Program Mitra UBMager
-        </span>
-        <h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Jadi Mitra, Mulai Berjualan</h1>
-        <p class="mx-auto mt-2 max-w-xl text-slate-400">
+        <h1 class="reveal text-4xl font-extrabold sm:text-6xl">Mulai jualan di UBMager</h1>
+        <p class="reveal mx-auto mt-3 max-w-xl text-slate-400" data-delay="80">
           Jual produk atau jasa kamu ke komunitas kampus. Daftarnya cukup beberapa langkah.
         </p>
       </div>
@@ -137,10 +134,10 @@ const canNext = computed(() => {
       </div>
 
       <template v-else>
-        <ol class="mt-10 grid grid-cols-4 gap-2">
+        <ol class="reveal mt-10 grid grid-cols-4 gap-2" data-delay="140">
           <li v-for="(label, idx) in steps" :key="label" class="text-center">
             <div
-              class="h-1.5 rounded-full transition-all duration-300"
+              class="h-1.5 rounded-full transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
               :class="idx <= step ? 'bg-gradient-to-r from-sky-500 to-indigo-600' : 'bg-white/10'"
             ></div>
             <p class="mt-2 text-xs font-medium" :class="idx <= step ? 'text-slate-200' : 'text-slate-500'">
@@ -150,9 +147,10 @@ const canNext = computed(() => {
         </ol>
 
         <div class="mt-6 rounded-2xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-xl sm:p-8">
-          <div v-if="step === 0">
+          <Transition name="swap" mode="out-in">
+          <div v-if="step === 0" key="s0">
             <h2 class="text-xl font-semibold">Kenapa jadi mitra UBMager?</h2>
-            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+            <div v-stagger class="mt-5 grid gap-3 sm:grid-cols-2">
               <div v-for="b in benefits" :key="b.title" class="rounded-xl border border-white/10 bg-white/5 p-4">
                 <p class="font-semibold text-slate-100">{{ b.title }}</p>
                 <p class="mt-1 text-sm text-slate-400">{{ b.text }}</p>
@@ -160,7 +158,7 @@ const canNext = computed(() => {
             </div>
           </div>
 
-          <div v-else-if="step === 1">
+          <div v-else-if="step === 1" key="s1">
             <div class="flex items-center justify-between gap-3">
               <h2 class="text-xl font-semibold">Cek syarat akun</h2>
               <button
@@ -171,7 +169,7 @@ const canNext = computed(() => {
                 {{ checking ? "Memeriksa..." : "Periksa ulang" }}
               </button>
             </div>
-            <ul class="mt-5 space-y-3">
+            <ul v-stagger class="mt-5 space-y-3">
               <li
                 v-for="req in status?.requirements || []"
                 :key="req.key"
@@ -198,7 +196,7 @@ const canNext = computed(() => {
             </p>
           </div>
 
-          <div v-else-if="step === 2">
+          <div v-else-if="step === 2" key="s2">
             <h2 class="text-xl font-semibold">Ketentuan mitra</h2>
             <ul class="mt-5 space-y-2">
               <li v-for="(t, i) in terms" :key="i" class="flex gap-3 text-sm text-slate-300">
@@ -216,7 +214,7 @@ const canNext = computed(() => {
             </label>
           </div>
 
-          <div v-else-if="step === 3">
+          <div v-else-if="step === 3" key="s3">
             <h2 class="text-xl font-semibold">Konfirmasi pendaftaran</h2>
             <div class="mt-5 space-y-2 rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
               <div class="flex justify-between gap-3">
@@ -236,6 +234,8 @@ const canNext = computed(() => {
               Setelah dikonfirmasi, akunmu langsung aktif sebagai mitra dan menu Seller Center akan muncul.
             </p>
           </div>
+
+          </Transition>
 
           <div class="mt-8 flex gap-3">
             <button

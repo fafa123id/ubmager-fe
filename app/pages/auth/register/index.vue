@@ -71,32 +71,13 @@ const clearError = (fieldName) => {
 <template>
   <main class="relative overflow-hidden min-h-dvh text-slate-100">
     <!-- BG gelap elegan (konsisten) -->
-    <div
-      class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_50%_10%,#0f172a_0%,#0b1220_50%,#0a0f1a_100%)]"
-    ></div>
-    <div
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent,rgba(0,0,0,.25))]"
-    ></div>
-    <div
-      class="absolute inset-0 -z-10 opacity-15 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
-    >
-      <div
-        class="h-full w-full bg-[length:42px_42px] bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)]"
-      ></div>
-    </div>
-    <div
-      class="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"
-    ></div>
-    <div
-      class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"
-    ></div>
+    <PageBackground />
 
-    <!-- Card Login -->
     <section
       class="mx-auto grid max-w-7xl place-items-center px-4 py-12 sm:px-6 lg:px-8"
     >
       <div
-        class="w-full max-w-md rounded-3xl border border-white/10 bg-slate-900/60 p-6 shadow-2xl backdrop-blur-xl"
+        class="reveal w-full max-w-md rounded-[28px] border border-white/[0.08] bg-slate-900/70 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl"
       >
         <div class="mb-6 flex items-center gap-3">
           <span
@@ -108,7 +89,7 @@ const clearError = (fieldName) => {
           </div>
         </div>
 
-        <form @submit.prevent="submit" class="space-y-4">
+        <form v-stagger @submit.prevent="submit" class="space-y-4">
           <div>
             <label for="name" class="mb-1 block text-xs text-slate-300"
               >Nama Lengkap</label

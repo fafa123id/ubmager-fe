@@ -106,7 +106,7 @@ onMounted(load);
         <div class="h-64 animate-pulse rounded-2xl border border-white/10 bg-slate-900/60"></div>
       </div>
 
-      <template v-else-if="transaction">
+      <div v-else-if="transaction" v-stagger class="space-y-6">
         <div class="rounded-2xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-xl">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -171,9 +171,7 @@ onMounted(load);
             </div>
             <div class="flex justify-between pt-2">
               <span class="font-semibold text-slate-200">Total Pembayaran</span>
-              <span class="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-2xl font-bold text-transparent">
-                {{ formatPrice(transaction.total_price) }}
-              </span>
+              <span class="tabular-price text-2xl font-extrabold text-white">{{ formatPrice(transaction.total_price) }}</span>
             </div>
           </div>
         </div>
@@ -202,7 +200,7 @@ onMounted(load);
             Batalkan Transaksi
           </button>
         </div>
-      </template>
+      </div>
     </section>
   </div>
 </template>

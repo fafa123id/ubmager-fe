@@ -114,13 +114,11 @@ onBeforeUnmount(() => {
 <template>
   <main class="overflow-hidden relative min-h-dvh text-slate-100">
     <!-- Background -->
-    <div class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_50%_10%,#0f172a_0%,#0b1220_50%,#0a0f1a_100%)]"></div>
-    <div class="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"></div>
+    <PageBackground />
 
     <section class="mx-auto grid min-h-dvh max-w-md place-items-center px-4 py-10">
-      <div class="w-full rounded-3xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-xl">
-        <h1 class="mb-2 text-xl font-semibold">Verifikasi Email</h1>
+      <div class="reveal w-full rounded-[28px] border border-white/[0.08] bg-slate-900/70 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <h1 class="mb-2 text-2xl font-extrabold">Verifikasi email</h1>
         <p class="text-sm text-slate-300 mb-5">
           Masukkan kode OTP yang dikirim ke
           <span class="font-semibold text-slate-200">{{ email }}</span>.

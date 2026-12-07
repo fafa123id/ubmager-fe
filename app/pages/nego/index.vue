@@ -106,23 +106,11 @@ onMounted(load);
     />
 
     <section class="relative mx-auto max-w-5xl px-4 pt-8 sm:px-6 lg:px-8">
-      <h1 class="text-3xl font-bold tracking-tight">Nego Saya</h1>
-      <p class="mt-1 text-sm text-slate-400">Pantau penawaran harga yang kamu ajukan ke penjual.</p>
+      <h1 class="reveal text-4xl font-extrabold sm:text-5xl">Nego saya</h1>
+      <p class="reveal mt-2 text-slate-400" data-delay="60">Penawaran harga yang kamu ajukan ke penjual.</p>
 
-      <div class="mt-6 flex gap-2 overflow-x-auto pb-1">
-        <button
-          v-for="tab in tabs"
-          :key="tab.label"
-          @click="selectTab(tab.value)"
-          class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition"
-          :class="
-            activeTab === tab.value
-              ? 'bg-gradient-to-br from-sky-500/15 to-indigo-600/15 text-white ring-1 ring-white/15'
-              : 'bg-white/5 text-slate-300 ring-1 ring-white/5 hover:bg-white/10'
-          "
-        >
-          {{ tab.label }}
-        </button>
+      <div class="reveal mt-6" data-delay="100">
+        <SegmentedTabs :model-value="activeTab" :options="tabs" @update:model-value="selectTab" />
       </div>
     </section>
 
@@ -139,7 +127,7 @@ onMounted(load);
         action-to="/produk"
       />
 
-      <template v-else>
+      <div v-else :key="String(activeTab)" v-stagger class="space-y-4">
       <div
         v-for="nego in negos"
         :key="nego.id"
@@ -163,7 +151,7 @@ onMounted(load);
                   {{ nego.product?.name || "Produk dihapus" }}
                 </NuxtLink>
                 <p class="text-xs text-slate-400">
-                  {{ nego.product?.user?.name }} · {{ formatDate(nego.created_at) }}
+                  {{ nego.product?.user?.name }}, {{ formatDate(nego.created_at) }}
                 </p>
               </div>
               <StatusBadge :label="statusMap[nego.status]?.label || nego.status" :classes="statusMap[nego.status]?.classes" />
@@ -206,7 +194,7 @@ onMounted(load);
           </template>
         </div>
       </div>
-      </template>
+      </div>
     </section>
   </div>
 </template>

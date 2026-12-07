@@ -149,25 +149,7 @@ const activeSection = ref("intro");
 <template>
   <main class="relative min-h-dvh overflow-hidden text-slate-100">
     <!-- BG -->
-    <div
-      class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_50%_10%,#0f172a_0%,#0b1220_50%,#0a0f1a_100%)]"
-    ></div>
-    <div
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent,rgba(0,0,0,.25))]"
-    ></div>
-    <div
-      class="absolute inset-0 -z-10 opacity-15 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
-    >
-      <div
-        class="h-full w-full bg-[length:42px_42px] bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)]"
-      ></div>
-    </div>
-    <div
-      class="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"
-    ></div>
-    <div
-      class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"
-    ></div>
+    <PageBackground />
 
     <!-- Header -->
     <section class="relative mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
@@ -191,8 +173,8 @@ const activeSection = ref("intro");
         Kembali
       </NuxtLink>
 
-      <div class="mb-12 space-y-4">
-        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+      <div class="reveal mb-12 space-y-4">
+        <h1 class="text-4xl font-extrabold sm:text-6xl">
           Syarat dan Ketentuan
         </h1>
         <p class="max-w-2xl text-lg text-slate-300">
@@ -209,7 +191,7 @@ const activeSection = ref("intro");
     <section class="relative mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
       <div class="grid gap-8 lg:grid-cols-4">
         <!-- Sidebar Navigation -->
-        <aside class="lg:col-span-1">
+        <aside class="reveal lg:col-span-1" data-delay="100">
           <div
             class="sticky top-8 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xl"
           >

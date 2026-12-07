@@ -259,10 +259,8 @@ onUnmounted(() => {
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-2xl font-bold text-slate-100 mb-1">Produk Favorit</h2>
-          <p class="text-sm text-slate-400">
-            Koleksi produk pilihan Anda yang disimpan
-          </p>
+          <h2 class="reveal mb-1 text-2xl font-extrabold text-slate-100">Favoritmu</h2>
+          <p class="text-sm text-slate-400">Produk yang kamu simpan untuk nanti.</p>
         </div>
       </div>
 
@@ -382,6 +380,7 @@ onUnmounted(() => {
           <!-- Scroll Container -->
           <div
             ref="favoritesScroll"
+            v-stagger
             class="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth hide-scrollbar"
           >
             <!-- Cards -->

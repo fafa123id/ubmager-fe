@@ -1,5 +1,6 @@
 <template>
   <div>
+    <NuxtLoadingIndicator color="linear-gradient(90deg,#38bdf8,#6366f1)" :height="2" :throttle="120" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

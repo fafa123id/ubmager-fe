@@ -28,10 +28,17 @@ export const useCart = () => {
     return count.value;
   };
 
-  const addToCart = async (productId, quantity = 1) => {
+  const addToCart = async (productId, quantity = 1, { refreshCount = true } = {}) => {
     const res = await nuxtApp.$api.post("/api/cart", { product_id: productId, quantity });
-    await fetchCount();
+    if (refreshCount) await fetchCount();
     return res.data;
+  };
+
+  const addWithFlight = async (productId, sourceEl, imageUrl = null, quantity = 1) => {
+    const data = await addToCart(productId, quantity, { refreshCount: false });
+    await useFlyToCart().fly(sourceEl, imageUrl);
+    await fetchCount();
+    return data;
   };
 
   const updateQuantity = async (cartId, quantity) => {
@@ -80,6 +87,7 @@ export const useCart = () => {
     fetchCart,
     fetchCount,
     addToCart,
+    addWithFlight,
     updateQuantity,
     removeItem,
     clearCart,

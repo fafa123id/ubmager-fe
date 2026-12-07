@@ -1,33 +1,39 @@
 export default defineNuxtPlugin(() => {
-  if (typeof window === 'undefined') return
+  if (typeof window === "undefined") return;
 
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return
-      const el = e.target
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const delay = el.dataset.delay ? Number(el.dataset.delay) : 0;
+        el.style.setProperty("--rv-delay", `${delay}ms`);
+        el.classList.add("reveal-in");
+        el.classList.remove("reveal-init");
+        io.unobserve(el);
+      });
+    },
+    { rootMargin: "0px 0px -10% 0px", threshold: 0.08 }
+  );
 
-      // opsional delay: <div class="reveal" data-delay="120">
-      const delay = el.dataset.delay ? Number(el.dataset.delay) : 0
-      el.style.setProperty('--rv-delay', `${delay}ms`)
+  const scan = () => {
+    document.querySelectorAll(".reveal:not(.reveal-in):not(.reveal-init)").forEach((el) => {
+      el.classList.add("reveal-init");
+      io.observe(el);
+    });
+  };
 
-      el.classList.add('reveal-in')
-      el.classList.remove('reveal-init')
+  let queued = false;
+  const queueScan = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      scan();
+    });
+  };
 
-      // 🔒 sekali saja: stop observe setelah reveal
-      io.unobserve(el)
-    })
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 })
-
-  const init = () => {
-    document.querySelectorAll('.reveal').forEach((el) => {
-      // kalau sudah pernah di-reveal, biarkan saja (no reset)
-      if (!el.classList.contains('reveal-in')) el.classList.add('reveal-init')
-      io.observe(el)
-    })
-  }
-
-  // pertama kali mount
-  window.requestAnimationFrame(init)
-  // tiap selesai pindah halaman (SPA), observe elemen baru
-  window.addEventListener('nuxt:page:finish', () => setTimeout(init, 0))
-})
+  requestAnimationFrame(scan);
+  window.addEventListener("nuxt:page:finish", queueScan);
+  new MutationObserver(queueScan).observe(document.body, { childList: true, subtree: true });
+});

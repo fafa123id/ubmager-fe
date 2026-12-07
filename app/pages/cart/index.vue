@@ -141,8 +141,8 @@ onMounted(load);
     <section class="relative mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 class="text-3xl font-bold tracking-tight">Keranjang</h1>
-          <p class="mt-1 text-sm text-slate-400">Satu kali bayar untuk semua produk yang kamu pilih.</p>
+          <h1 class="reveal text-4xl font-extrabold sm:text-5xl">Keranjang</h1>
+          <p class="reveal mt-2 text-slate-400" data-delay="60">Pilih produk yang mau dibayar. Semua dibayar sekali dalam satu transaksi.</p>
         </div>
         <button
           v-if="items.length"
@@ -171,7 +171,7 @@ onMounted(load);
       />
 
       <div v-else class="grid gap-6 lg:grid-cols-3">
-        <div class="space-y-4 lg:col-span-2">
+        <div v-stagger class="space-y-4 lg:col-span-2">
           <label
             class="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm backdrop-blur-xl"
           >
@@ -280,7 +280,7 @@ onMounted(load);
           </div>
         </div>
 
-        <aside class="lg:sticky lg:top-24 lg:self-start">
+        <aside class="reveal lg:sticky lg:top-24 lg:self-start" data-delay="120">
           <div class="space-y-3 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-xl">
             <h2 class="text-lg font-semibold">Ringkasan</h2>
             <div class="flex items-center justify-between text-sm text-slate-300">
@@ -297,9 +297,9 @@ onMounted(load);
             </div>
             <div class="flex items-center justify-between border-t border-white/10 pt-3">
               <span class="font-semibold text-slate-200">Total</span>
-              <span class="bg-gradient-to-r from-sky-400 to-indigo-500 bg-clip-text text-xl font-bold text-transparent">
-                {{ formatPrice(total) }}
-              </span>
+              <Transition name="swap" mode="out-in">
+                <span :key="total" class="tabular-price text-2xl font-extrabold text-white">{{ formatPrice(total) }}</span>
+              </Transition>
             </div>
             <button
               @click="openCheckout"

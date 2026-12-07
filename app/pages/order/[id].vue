@@ -208,26 +208,7 @@ const OpenRatingModal = (id, name) => {
       @close="showRatingModal = false"
       @success="handleRatingSuccess"
     />
-    <!-- BG -->
-    <div
-      class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_50%_10%,#0f172a_0%,#0b1220_50%,#0a0f1a_100%)]"
-    ></div>
-    <div
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent,rgba(0,0,0,.25))]"
-    ></div>
-    <div
-      class="absolute inset-0 -z-10 opacity-15 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
-    >
-      <div
-        class="h-full w-full bg-[length:42px_42px] bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)]"
-      ></div>
-    </div>
-    <div
-      class="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"
-    ></div>
-    <div
-      class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"
-    ></div>
+    <PageBackground />
 
     <!-- Header with Back Button -->
     <section class="relative mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
@@ -304,11 +285,12 @@ const OpenRatingModal = (id, name) => {
     <!-- Order Detail -->
     <section
       v-else-if="order"
+      v-stagger
       class="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"
     >
       <!-- Header with Title and Status -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-slate-100 mb-3">Detail Order</h1>
+        <h1 class="mb-3 text-4xl font-extrabold text-slate-100 sm:text-5xl">Detail pesanan</h1>
         <div
           class="flex items-center gap-3 max-[500px]:flex-wrap max-[500px]:flex-col"
         >

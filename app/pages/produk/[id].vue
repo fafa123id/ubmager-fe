@@ -50,7 +50,9 @@ const selectImage = (idx) => {
   selectedImage.value = idx;
 };
 const sellerRating = ref(null);
-const { addToCart } = useCart();
+const { addWithFlight } = useCart();
+const mainImage = ref(null);
+const justAdded = ref(false);
 const { myNegos } = useNego();
 const { formatPrice: formatIdr, apiError } = useFormat();
 const showNego = ref(false);
@@ -84,15 +86,12 @@ const handleAddCart = async () => {
     return;
   }
   if (requireLogin("Silakan masuk untuk menambahkan ke keranjang.")) return;
+  if (addingToCart.value) return;
   addingToCart.value = true;
   try {
-    await addToCart(product.value.id, 1);
-    const result = await useSwal().confirmAction(
-      "Masuk keranjang!",
-      "Produk berhasil ditambahkan. Lihat keranjang sekarang?",
-      "success"
-    );
-    if (result.isConfirmed) navigateTo("/cart");
+    await addWithFlight(product.value.id, mainImage.value, currentImage.value);
+    justAdded.value = true;
+    setTimeout(() => (justAdded.value = false), 1800);
   } catch (err) {
     useSwal().showError(apiError(err, "Gagal menambahkan ke keranjang."));
   } finally {
@@ -218,26 +217,7 @@ const handleCheckoutSuccess = (param) => {
       @close="showNego = false"
       @submitted="loadNegoState"
     />
-    <!-- BG -->
-    <div
-      class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_50%_10%,#0f172a_0%,#0b1220_50%,#0a0f1a_100%)]"
-    ></div>
-    <div
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent,rgba(0,0,0,.25))]"
-    ></div>
-    <div
-      class="absolute inset-0 -z-10 opacity-15 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
-    >
-      <div
-        class="h-full w-full bg-[length:42px_42px] bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)]"
-      ></div>
-    </div>
-    <div
-      class="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"
-    ></div>
-    <div
-      class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"
-    ></div>
+    <PageBackground />
 
     <!-- Header with Back Button -->
     <section class="relative mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
@@ -329,13 +309,14 @@ const handleCheckoutSuccess = (param) => {
     >
       <div class="grid gap-8 lg:grid-cols-2">
         <!-- Image Section -->
-        <div class="space-y-4">
+        <div class="reveal space-y-4">
           <!-- Main Image with Elegant Animation -->
           <div
             class="rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xl overflow-hidden relative group"
           >
             <!-- Image Container with Fixed Aspect -->
             <div
+              ref="mainImage"
               class="relative w-full aspect-square overflow-hidden rounded-xl bg-slate-800"
             >
               <!-- Transition Wrapper with Multiple Animation Options -->
@@ -406,7 +387,7 @@ const handleCheckoutSuccess = (param) => {
         </div>
 
         <!-- Details Section -->
-        <div class="space-y-6">
+        <div v-stagger class="space-y-6">
           <!-- Header Info -->
           <div>
             <div class="flex items-start justify-between gap-4 mb-3">
@@ -428,13 +409,13 @@ const handleCheckoutSuccess = (param) => {
                 v-if="!isAvailable"
                 class="rounded-md bg-red-500/20 px-3 py-1 text-xs font-semibold text-red-300 ring-1 ring-red-500/30 whitespace-nowrap"
               >
-                Sold Out
+                Habis
               </div>
               <div
                 v-else-if="product.quantity < 5"
                 class="rounded-md bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-500/30 whitespace-nowrap"
               >
-                Limited Stock
+                Stok terbatas
               </div>
             </div>
 
@@ -600,7 +581,7 @@ const handleCheckoutSuccess = (param) => {
           >
             <p class="text-xs text-slate-400 mb-2">Harga</p>
             <p
-              class="text-4xl font-bold bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent"
+              class="tabular-price text-4xl font-extrabold text-white"
             >
               {{ formattedPrice }}
             </p>
@@ -644,7 +625,7 @@ const handleCheckoutSuccess = (param) => {
               <p class="text-sm font-semibold text-emerald-300">Nego kamu diterima penjual</p>
               <p class="text-sm text-slate-300">
                 Harga untukmu: <span class="font-semibold">{{ formatIdr(acceptedNego.nego_price) }}</span>
-                · berlaku untuk satu kali pembelian, termasuk lewat keranjang
+                Berlaku untuk satu kali pembelian, termasuk lewat keranjang.
               </p>
             </div>
             <button
@@ -692,12 +673,30 @@ const handleCheckoutSuccess = (param) => {
                 v-if="isAvailable"
                 @click="handleAddCart"
                 :disabled="addingToCart"
-                class="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-sky-400/40 bg-sky-500/10 px-4 py-3 text-sm font-semibold text-sky-300 transition-all duration-200 hover:border-sky-400/60 hover:bg-sky-500/20 active:scale-95 disabled:opacity-50"
+                class="relative flex-1 inline-flex items-center justify-center gap-2 overflow-hidden rounded-lg border px-4 py-3 text-sm font-semibold transition-colors duration-300"
+                :class="justAdded ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300' : 'border-sky-400/40 bg-sky-500/10 text-sky-300 hover:border-sky-400/60 hover:bg-sky-500/20'"
               >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                {{ addingToCart ? "Menambahkan..." : "+ Keranjang" }}
+                <Transition name="swap" mode="out-in">
+                  <span v-if="addingToCart" key="adding" class="inline-flex items-center gap-2">
+                    <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" class="opacity-25" />
+                      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                    Menambahkan
+                  </span>
+                  <span v-else-if="justAdded" key="added" class="inline-flex items-center gap-2">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+                    </svg>
+                    Ada di keranjang
+                  </span>
+                  <span v-else key="idle" class="inline-flex items-center gap-2">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.1M14 2.5v5M11.5 5h5" />
+                    </svg>
+                    Tambah ke keranjang
+                  </span>
+                </Transition>
               </button>
               <button
                 v-if="!isAvailable"

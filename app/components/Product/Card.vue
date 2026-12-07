@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from "vue";
+import { computed, ref } from "vue";
 
 const props = defineProps({
   product: {
@@ -8,230 +8,137 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["click", "add-to-cart", "view-details"]);
+defineEmits(["click", "add-to-cart", "view-details"]);
 
 const currentImageIndex = ref(0);
-let rotationInterval = null;
+const imageBox = ref(null);
+const adding = ref(false);
+const justAdded = ref(false);
 
-const productImages = computed(() => {
-  const images = [];
-  if (props.product.image1) images.push(props.product.image1);
-  if (props.product.image2) images.push(props.product.image2);
-  if (props.product.image3) images.push(props.product.image3);
-  return images;
-});
+const { addWithFlight } = useCart();
+const { formatPrice, apiError } = useFormat();
+const { onTouchStart, onTouchMove, onTouchEnd, onClickGuard } = useSwipe();
 
-const currentImage = computed(() => {
-  return productImages.value[currentImageIndex.value] || props.product.image1;
-});
-
-const formattedPrice = computed(() => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(props.product.price);
-});
-
-const ratingPercentage = computed(() => {
-  return props.product.rating ? (props.product.rating / 5) * 100 : 0;
-});
-
-const isAvailable = computed(() => props.product.quantity > 0);
+const productImages = computed(() =>
+  [props.product.image1, props.product.image2, props.product.image3].filter(Boolean)
+);
+const currentImage = computed(() => productImages.value[currentImageIndex.value] || props.product.image1);
+const isAvailable = computed(() => Number(props.product.quantity) > 0 && props.product.status !== "unavailable");
+const ownerId = computed(() => props.product.owner?.id ?? props.product.user_id);
+const ownerName = computed(() => props.product.owner?.name ?? props.product.user?.name);
+const rating = computed(() => Number(props.product.rating || 0));
 
 const changeImage = (idx) => {
-  let index = parseInt(idx);
-  if (index < 0 ) index = 0;
-  if (index >= productImages.value.length) index = productImages.value.length -1;
-  currentImageIndex.value = index;
+  const last = productImages.value.length - 1;
+  currentImageIndex.value = Math.min(Math.max(Number(idx), 0), Math.max(last, 0));
 };
-const { onTouchStart, onTouchMove, onTouchEnd, onClickGuard } = useSwipe();
+
+const quickAdd = async () => {
+  const user = useAuth().user.value;
+  if (!user) {
+    return navigateTo(`/auth/login?next=/produk/${props.product.id}`);
+  }
+  if (ownerId.value === user.data?.id) {
+    useSwal().showInfo("Produk milikmu", "Kamu tidak bisa membeli produk sendiri.");
+    return;
+  }
+  if (adding.value) return;
+  adding.value = true;
+  try {
+    await addWithFlight(props.product.id, imageBox.value, currentImage.value);
+    justAdded.value = true;
+    setTimeout(() => (justAdded.value = false), 1400);
+  } catch (err) {
+    useSwal().showError(apiError(err, "Gagal menambahkan ke keranjang."));
+  } finally {
+    adding.value = false;
+  }
+};
 </script>
 
 <template>
-  <div class="group">
-    <!-- Image Navigator Button - "Topi" elegan di atas NuxtLink -->
-    <div
-      v-if="productImages.length > 1"
-      class="mb-2 flex gap-1 px-1 justify-center"
-    >
+  <NuxtLink
+    :to="`/produk/${product.id}`"
+    class="group/card relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/[0.08] bg-slate-900/60 backdrop-blur-xl transition-[border-color,translate,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:border-white/15 hover:shadow-[0_24px_50px_-24px_rgba(56,189,248,.35)]"
+    @touchstart.passive="onTouchStart"
+    @touchmove.passive="onTouchMove"
+    @touchend="onTouchEnd(() => changeImage(currentImageIndex - 1), () => changeImage(currentImageIndex + 1))"
+    @click="onClickGuard"
+  >
+    <div ref="imageBox" class="relative aspect-[4/3] overflow-hidden bg-slate-800">
+      <Transition name="image-fade">
+        <img
+          :key="currentImageIndex"
+          :src="currentImage"
+          :alt="product.name"
+          loading="lazy"
+          class="absolute inset-0 h-full w-full object-cover transition-[scale,filter] duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover/card:scale-[1.06]"
+          :class="isAvailable ? '' : 'grayscale-[60%]'"
+        />
+      </Transition>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/70 to-transparent"></div>
+
+      <span
+        v-if="!isAvailable"
+        class="absolute left-3 top-3 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold text-red-300 ring-1 ring-red-400/30 backdrop-blur"
+      >
+        Habis
+      </span>
+      <span
+        v-else-if="product.quantity < 5"
+        class="absolute left-3 top-3 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold text-amber-300 ring-1 ring-amber-400/30 backdrop-blur"
+      >
+        Sisa {{ product.quantity }}
+      </span>
+
+      <div v-if="productImages.length > 1" class="absolute bottom-3 left-3 flex gap-1">
+        <button
+          v-for="(_, idx) in productImages"
+          :key="idx"
+          @click.prevent.stop="changeImage(idx)"
+          class="h-1.5 rounded-full transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
+          :class="idx === currentImageIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/45 hover:bg-white/70'"
+          :aria-label="`Foto ${idx + 1}`"
+        />
+      </div>
+
       <button
-        v-for="(_, idx) in productImages"
-        :key="idx"
-        @click.prevent="changeImage(idx)"
-        class="relative h-1.5 sm:h-2 rounded-full transition-all duration-300 ease-out hover:scale-110 active:scale-95"
-        :class="
-          idx === currentImageIndex
-            ? 'w-6 sm:w-8 bg-gradient-to-r from-sky-400 to-indigo-500 shadow-lg shadow-sky-500/30'
-            : 'w-1.5 sm:w-2 bg-white/30 hover:bg-white/50'
-        "
-        :aria-label="`Show image ${idx + 1}`"
-      />
+        v-if="isAvailable"
+        @click.prevent.stop="quickAdd"
+        :disabled="adding"
+        class="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-slate-900 shadow-lg shadow-black/30 transition-[scale,background-color,opacity] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-110 hover:bg-sky-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover/card:opacity-100"
+        :class="justAdded ? '!bg-emerald-400 sm:!opacity-100' : ''"
+        :aria-label="`Tambah ${product.name} ke keranjang`"
+      >
+        <Transition name="swap" mode="out-in">
+          <svg v-if="adding" key="load" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" class="opacity-25" />
+            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <svg v-else-if="justAdded" key="ok" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+          </svg>
+          <svg v-else key="add" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.1M14 2.5v5M11.5 5h5" />
+          </svg>
+        </Transition>
+      </button>
     </div>
 
-    <NuxtLink
-      class="reveal group/card relative rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-800/40 p-4 backdrop-blur-xl transition-all duration-300 hover:border-white/20 hover:shadow-xl hover:shadow-sky-500/10 block"
-      :class="isAvailable ? '' : 'opacity-75'"
-      :to="`/produk/${product.id}`"
-      @touchstart.passive="onTouchStart"
-      @touchmove.passive="onTouchMove"
-      @touchend="onTouchEnd(() => changeImage(currentImageIndex - 1), () => changeImage(currentImageIndex + 1))"
-      @click="onClickGuard"
-    >
-      <!-- Status Badge -->
-      <div class="absolute top-3 right-3 z-10 flex gap-2">
-        <span
-          v-if="!isAvailable"
-          class="rounded-md bg-red-500/20 px-2 py-1 text-[11px] font-semibold text-red-300 ring-1 ring-red-500/30"
-        >
-          Sold Out
-        </span>
-        <span
-          v-else-if="product.quantity < 5"
-          class="rounded-md bg-amber-500/20 px-2 py-1 text-[11px] font-semibold text-amber-300 ring-1 ring-amber-500/30"
-        >
-          Limited
+    <div class="flex flex-1 flex-col gap-1.5 p-4">
+      <p class="text-xs text-slate-400">{{ product.category }}</p>
+      <h3 class="line-clamp-2 text-[15px] font-semibold leading-snug text-slate-100">{{ product.name }}</h3>
+      <p v-if="ownerName" class="truncate text-xs text-slate-500">oleh {{ ownerName }}</p>
+
+      <div class="mt-auto flex items-end justify-between gap-2 pt-3">
+        <span class="tabular-price text-lg font-extrabold text-white">{{ formatPrice(product.price) }}</span>
+        <span v-if="rating > 0" class="flex items-center gap-1 text-xs text-slate-300">
+          <svg class="h-3.5 w-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.07 3.29a1 1 0 0 0 .95.69h3.46c.97 0 1.37 1.24.59 1.81l-2.8 2.03a1 1 0 0 0-.36 1.12l1.07 3.3c.3.91-.76 1.68-1.54 1.11l-2.8-2.03a1 1 0 0 0-1.18 0l-2.8 2.03c-.78.57-1.84-.2-1.54-1.12l1.07-3.29a1 1 0 0 0-.36-1.12L2.98 8.72c-.78-.57-.38-1.81.59-1.81h3.46a1 1 0 0 0 .95-.69l1.07-3.29Z" />
+          </svg>
+          {{ rating.toFixed(1) }}
         </span>
       </div>
-
-      <!-- Image Container with Smooth Animation -->
-      <div class="relative mb-4 overflow-hidden rounded-xl bg-slate-800">
-        <Transition name="image-fade" mode="out-in">
-          <img
-            :key="currentImageIndex"
-            :src="currentImage"
-            :alt="product.name"
-            class="h-48 w-full object-cover transition-all duration-500 ease-out group-hover/card:scale-110 group-hover/card:brightness-110"
-          />
-        </Transition>
-
-        <div
-          v-if="!currentImage"
-          class="h-48 w-full bg-gradient-to-br from-slate-700 to-slate-800"
-        ></div>
-
-        <!-- Category Tag -->
-        <div
-          v-if="product.type"
-          class="absolute bottom-2 left-2 rounded-lg bg-black/40 px-2 py-1 text-[11px] font-semibold text-sky-300 backdrop-blur-sm ring-1 ring-sky-400/20"
-        >
-          {{ product.type }}
-        </div>
-      </div>
-
-      <!-- Content -->
-      <div class="flex flex-col gap-2">
-        <!-- Product Category -->
-        <div
-          v-if="product.category"
-          class="text-[11px] font-medium text-slate-400 uppercase tracking-wide"
-        >
-          {{ product.category }}
-        </div>
-
-        <!-- Product Name -->
-        <h3
-          class="line-clamp-2 text-sm font-bold text-slate-100 group-hover/card:text-white transition-colors"
-        >
-          {{ product.name }}
-        </h3>
-
-        <!-- Description -->
-        <p
-          v-if="product.description"
-          class="line-clamp-2 text-xs text-slate-400"
-        >
-          {{ product.description }}
-        </p>
-
-        <!-- Rating and Owner -->
-        <div
-          class="flex items-center justify-between gap-2 border-t border-white/5 pt-2"
-        >
-          <!-- Rating -->
-          <div v-if="product.rating" class="flex items-center gap-1">
-            <div class="flex gap-0.5">
-              <svg
-                v-for="i in 5"
-                :key="i"
-                class="h-3 w-3"
-                :class="
-                  i <= Math.round(product.rating)
-                    ? 'text-amber-400'
-                    : 'text-slate-600'
-                "
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
-                />
-              </svg>
-            </div>
-            <span class="text-xs text-slate-400"
-              >({{ product.rating.toFixed(1) }})</span
-            >
-          </div>
-
-          <!-- Owner -->
-          <div v-if="product.owner" class="text-[10px] text-slate-400">
-            by
-            <span class="font-semibold text-slate-300">{{
-              product.owner.name
-            }}</span>
-          </div>
-        </div>
-
-        <!-- Price and Action -->
-        <div
-          class="flex items-center justify-between gap-2 border-t border-white/5 pt-2"
-        >
-          <!-- Price -->
-          <div class="flex flex-col">
-            <span class="text-xs text-slate-500">Harga</span>
-            <span
-              class="text-lg font-bold bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent"
-            >
-              {{ formattedPrice }}
-            </span>
-          </div>
-
-          <!-- Status Badge -->
-          <div
-            v-if="isAvailable"
-            class="rounded-lg bg-gradient-to-r from-sky-500/90 to-indigo-600/90 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/20"
-          >
-            Tersedia
-          </div>
-
-          <div
-            v-else
-            class="rounded-lg bg-slate-700/50 px-3 py-2 text-xs font-semibold text-slate-400 ring-1 ring-slate-600/50"
-          >
-            Habis
-          </div>
-        </div>
-
-        <!-- Stock Info -->
-        <div v-if="isAvailable" class="text-[10px] text-slate-500">
-          Stok:
-          <span class="font-semibold text-emerald-400">{{
-            product.quantity
-          }}</span>
-        </div>
-      </div>
-    </NuxtLink>
-  </div>
+    </div>
+  </NuxtLink>
 </template>
-
-<style scoped>
-.image-fade-enter-active,
-.image-fade-leave-active {
-  transition: opacity 0.4s ease;
-}
-
-.image-fade-enter-from,
-.image-fade-leave-to {
-  opacity: 0;
-}
-</style>

@@ -29,12 +29,19 @@ export default defineNuxtConfig({
   },
   app: {
     pageTransition: {
-      name: "fade",
-      mode: "out-in", // biar halaman lama keluar dulu, baru masuk yang baru
+      name: "page",
+      mode: "out-in",
     },
     layoutTransition: { name: "layout", mode: "out-in" },
     head: {
+      htmlAttrs: { lang: "id" },
       link: [
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+        },
         { rel: "manifest", href: "/manifest.webmanifest" },
         { rel: "apple-touch-icon", href: "/icons/icon-192.png" },
       ],

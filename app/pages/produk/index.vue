@@ -61,17 +61,11 @@ const handleViewProduct = (productId) => {
   navigateTo(`/produk/${productId}`);
 };
 
-const handleAddToCart = (productId) => {
-  useSwal().showInfo("Fitur cart sedang dikembangkan");
-};
 
 const handleFavoritesViewProduct = (productId) => {
   navigateTo(`/produk/${productId}`);
 };
 
-const handleFavoritesAddToCart = (productId) => {
-  useSwal().showInfo("Fitur cart sedang dikembangkan");
-};
 
 onMounted(async () => {
   const route = useRoute();
@@ -95,53 +89,15 @@ onUnmounted(() => {
 
 <template>
   <div class="relative min-h-dvh text-slate-100 overflow-hidden">
-    <!-- BG -->
-    <div
-      class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_50%_10%,#0f172a_0%,#0b1220_50%,#0a0f1a_100%)]"
-    ></div>
-    <div
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent,rgba(0,0,0,.25))]"
-    ></div>
-    <div
-      class="absolute inset-0 -z-10 opacity-15 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
-    >
-      <div
-        class="h-full w-full bg-[length:42px_42px] bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)]"
-      ></div>
-    </div>
-    <div
-      class="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"
-    ></div>
-    <div
-      class="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"
-    ></div>
+    <PageBackground />
 
     <!-- Header Section -->
     <section class="relative mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
-      <div class="py-8">
-        <div
-          class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300 mb-4"
-        >
-          <span class="h-2 w-2 rounded-full bg-sky-400"></span> Jelajahi Produk
-          & Jasa
-        </div>
-        <h1
-          class="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl mb-4"
-        >
-          Temukan
-          <span
-            class="text-transparent bg-clip-text bg-gradient-to-br from-sky-400 to-indigo-400"
-            >produk & jasa</span
-          >
-          <br />
-          yang kamu butuhkan
-        </h1>
-        <p class="max-w-2xl text-pretty text-slate-300 mb-6">
-          Ribuan produk dan jasa berkualitas dari para penjual terpercaya. Mulai
-          dari makanan, merchandise, layanan desain, hingga event support.
+      <div class="reveal max-w-3xl pb-10 pt-6">
+        <h1 class="text-4xl font-extrabold sm:text-6xl">Barang dan jasa dari sesama mahasiswa</h1>
+        <p class="mt-4 max-w-xl text-lg text-slate-400">
+          Cari buku, makanan, merchandise, sampai jasa desain. Tambahkan ke keranjang, lalu bayar sekali untuk semuanya.
         </p>
-
-        <!-- Search Bar -->
       </div>
     </section>
 
@@ -149,7 +105,6 @@ onUnmounted(() => {
     <ProductFavorites
       :perPage="5"
       @view-product="handleFavoritesViewProduct"
-      @add-to-cart="handleFavoritesAddToCart"
     />
 
     <!-- Main Content -->
@@ -161,7 +116,7 @@ onUnmounted(() => {
         <!-- Filter Sidebar -->
         <div class="lg:col-span-1">
           <div
-            class="sticky top-24 rounded-2xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-xl"
+            class="reveal sticky top-24 rounded-[22px] border border-white/[0.08] bg-slate-900/60 p-6 backdrop-blur-xl"
           >
             <div class="mb-4 flex items-center justify-between">
               <h2 class="text-lg font-bold text-slate-100">Filter</h2>
@@ -183,10 +138,10 @@ onUnmounted(() => {
           <!-- Loading State -->
           <div
             v-if="loading && products.length === 0"
-            class="grid grid-cols-1 gap-6 sm:grid-cols-2"
+            class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
           >
             <div
-              v-for="i in 5"
+              v-for="i in 6"
               :key="i"
               class="rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xl"
             >
@@ -229,14 +184,15 @@ onUnmounted(() => {
           <!-- Products Grid -->
           <div
             v-else-if="products.length > 0"
-            class="grid grid-cols-1 gap-6 sm:grid-cols-2"
+            :key="`page-${currentPage}`"
+            v-stagger
+            class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
           >
             <ProductCard
               v-for="product in products"
               :key="product.id"
               :product="product"
               @view-details="handleViewProduct"
-              @add-to-cart="handleAddToCart"
             />
           </div>
 

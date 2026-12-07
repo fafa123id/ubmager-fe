@@ -8,7 +8,7 @@ defineProps({
 </script>
 
 <template>
-  <div class="rounded-2xl border border-white/10 bg-slate-900/60 p-10 text-center backdrop-blur-xl">
+  <div class="reveal rounded-[22px] border border-white/[0.08] bg-slate-900/60 p-12 text-center backdrop-blur-xl">
     <div
       class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-600/20 ring-1 ring-white/10"
     >
